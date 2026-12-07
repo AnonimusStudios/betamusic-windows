@@ -1,0 +1,17 @@
+ẞetaMusic 1.9.20 — ẞetaPremium y widget de escritorio
+
+- Añadido control de intensidad del ambiente basado en la portada.
+- Modo oscuro de ẞetaPremium con superficies negras neutras.
+- Búsqueda más redondeada y opción de animación.
+- Nuevo renderer independiente premium-widget.html con estética perlada clara.
+- Selector Widget Clásico / Widget Premium desde ajustes de ẞetaPremium.
+- La selección Premium del widget solo se aplica mientras ẞetaPremium esté activo; otros temas mantienen el widget clásico.
+- widget.html no ha sido modificado.
+
+Validación: pruebas automatizadas y de contrato ejecutadas en el entorno de desarrollo; la comprobación visual final debe realizarse en Windows.
+
+Widget Premium - diseño "Now Playing" (solo premium-widget.html):
+- Portada a la izquierda; etiqueta de estado con icono de ondas, título, artista y álbum en una línea.
+- Barra de progreso en forma de onda (mismo control #seek, mismas funciones de búsqueda).
+- Controles inferiores centrados con botón central circular; aleatorio y repetición siguen dependiendo del modo de controles del widget.
+- Scripts nuevos: build:portable y build:all. widget.html, app.js y main.js no se modificaron.

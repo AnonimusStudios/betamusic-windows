@@ -1,0 +1,71 @@
+{
+  "name": "betamusic",
+  "productName": "ẞetaMusic",
+  "version": "2.0.0-beta.1.5",
+  "description": "ẞetaMusic 2.0.0 Beta 1.5 - Edge Cover redondeado, biblioteca inmersiva, cola completa y atajos configurables.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable --config.artifactName=BetaMusic-${version}-Portable.${ext}",
+    "build:all": "electron-builder --win && electron-builder --win portable --config.artifactName=BetaMusic-${version}-Portable.${ext}",
+    "check": "node --check app.js && node --check main.js && node --check preload.js && node scripts/check-html-scripts.js && node scripts/check-widget-contract.js && node scripts/check-widget-full-queue.js && node scripts/check-widget-geometry.js && node scripts/smoke-widget-renderer.js && node scripts/check-widget-drag-volume.js && node scripts/check-queue-cleanup.js && node scripts/check-beta-audio-engine.js && node scripts/check-beta-polish.js && node scripts/check-widget-1-9-14.js && node scripts/check-1-9-14-improvements.js && node scripts/check-1-9-15-refinements.js && node scripts/check-1-9-16-visual-refinements.js && node scripts/check-1-9-17-premium-theme.js && node scripts/check-1-9-18-premium-refinements.js && node scripts/check-1-9-19-theme-isolation.js && node scripts/check-1-9-20-premium-upgrades.js && node scripts/check-1-9-80-upgrades.js && node scripts/check-1-9-81-performance-ui.js && node scripts/check-1-9-83-corrective-ui.js && node scripts/check-1-9-84-widget-settings.js && node scripts/check-1-9-85-upgrades.js && node scripts/check-1-9-86-upgrades.js && node scripts/check-1-9-87-cover-state.js && node scripts/check-1-9-88-premium-progress.js && node scripts/check-1-9-89-play-next-queue.js && node scripts/check-1-9-89-progress-bars.js && node scripts/check-1-9-89-cover-aura.js && node scripts/check-2-0-0-beta.js",
+    "prebuild": "npm run check",
+    "prebuild:portable": "npm run check",
+    "prebuild:all": "npm run check"
+  },
+  "build": {
+    "appId": "com.beta.betamusic",
+    "productName": "ẞetaMusic",
+    "files": [
+      "app.js",
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "widget.html",
+      "premium-widget.html",
+      "edge-tab.html",
+      "statistics.js",
+      "vendor/**/*",
+      "icon.ico",
+      "beta-icon.png",
+      "google-auth-config.json"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": "nsis"
+    },
+    "artifactName": "BetaMusic-${version}-Setup.${ext}",
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ẞetaMusic",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "include": "build/installer.nsh"
+    },
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "keywords": [
+    "music",
+    "player",
+    "audio",
+    "library"
+  ],
+  "author": "Ernesto Enrique Chavez",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3"
+  }
+}

@@ -1,0 +1,9 @@
+ẞetaMusic 1.9.87 — corrección de transiciones de portada
+
+- Invalida lecturas asíncronas de paletas cuando cambia la pista para evitar que una portada anterior pinte la canción nueva.
+- Resetea los acentos dinámicos a paletas de respaldo explícitas al cambiar de pista.
+- Elimina src/srcset de la imagen del reproductor cuando una pista carece de portada, evitando que sobreviva visualmente la portada anterior.
+- Refresca el fondo/acentos locales al cambiar la pista.
+- Incluye una comprobación de regresión para estos estados.
+
+La barra de avance inspirada en One UI 9 se denomina habitualmente “animated waveform progress bar” o “colorful waveform seekbar”; su color puede adaptarse a la portada.

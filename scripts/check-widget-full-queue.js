@@ -1,0 +1,18 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('main.js', 'utf8');
+const start = source.indexOf('function sanitizeWidgetEqState(value = {}) {');
+const end = source.indexOf('\nfunction safelySendMainCommand', start);
+if (start < 0 || end < 0) throw new Error('No se encontraron los sanitizadores del estado del widget.');
+const sandbox = {};
+vm.createContext(sandbox);
+vm.runInContext(`${source.slice(start, end)}\nthis.normalizedPlayerState = normalizedPlayerState;`, sandbox, { timeout: 2000 });
+const queue = Array.from({ length: 25050 }, (_, i) => ({ id: `track-${i + 1}`, title: `Track ${i + 1}`, artist: 'Test' }));
+const normalized = sandbox.normalizedPlayerState({ title: 'Queue test', volume: .5, queue, queueCount: queue.length });
+if (!normalized || normalized.queue.length !== queue.length) throw new Error(`Se perdieron elementos de la cola: esperado ${queue.length}, recibido ${normalized?.queue?.length || 0}.`);
+if (normalized.queue[149].id !== 'track-150' || normalized.queue[queue.length - 1].id !== `track-${queue.length}`) throw new Error('La cola normalizada no conservó el orden o los extremos.');
+const delta = sandbox.normalizedPlayerState({ title: 'Queue test', currentTime: 5, volume: .5 });
+if (Object.prototype.hasOwnProperty.call(delta, 'queue')) throw new Error('Un estado incremental debe poder omitir queue para no reemplazar la lista completa.');
+const eq = sandbox.normalizedPlayerState({ title: 'EQ test', volume: .5, eqState: { eqBands: [99, -99], preampDb: 30 } });
+if (eq.eqState.eqBands[0] !== 15 || eq.eqState.eqBands[1] !== -15 || eq.eqState.preampDb !== 12) throw new Error('El estado del ecualizador no está limitado a valores seguros.');
+console.log(`Regresión de cola superada: ${queue.length.toLocaleString('es')} pistas preservadas, actualizaciones incrementales ligeras y EQ saneado.`);

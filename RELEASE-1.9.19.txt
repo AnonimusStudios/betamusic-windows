@@ -1,0 +1,13 @@
+ẞetaMusic 1.9.19 — Correcciones de aislamiento de temas y ambiente ẞetaPremium
+
+Correcciones principales
+- Se ocultan de forma predeterminada las capas de maquetación exclusivas de ẞetaPremium. Solo se muestran cuando el tema activo es ẞetaPremium. Esto evita que aparezcan sus encabezados de biblioteca encima de ẞetaClasic, ẞetaWin, ẞetaWinUI y el resto de temas.
+- La fila «Personalizar ẞetaPremium» permanece oculta en Configuración cuando hay otro tema seleccionado. Los estados y clases visuales Premium dejan de filtrarse a los demás temas.
+- Se movió la capa ambiental de la portada al nivel raíz de la ventana, detrás del contenido. El halo ya no queda atrapado detrás del fondo opaco del panel principal.
+- Los ajustes de fondo ahora incluyen tres modos claros: blanco, degradado suave basado en la portada y blanco con un matiz derivado del color dominante. El interruptor del resplandor superior funciona de forma independiente en los modos claros.
+- Se reforzó ligeramente el matiz casi blanco y se extraen dos colores de la carátula para producir un ambiente más visible sin convertir el fondo en una superficie saturada.
+- Se conservan los ajustes de modo claro/oscuro, las miniaturas opcionales y las funciones compartidas de biblioteca/reproducción.
+
+Validación
+- Se actualizaron los contratos de prueba de versión y se añadieron comprobaciones para garantizar que las capas y la configuración de ẞetaPremium no aparezcan en otros temas.
+- Esta entrega es código fuente; no se ha confirmado visualmente en una ejecución real de Windows.

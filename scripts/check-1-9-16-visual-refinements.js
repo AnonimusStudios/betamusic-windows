@@ -1,0 +1,17 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const app = read('app.js'), html = read('index.html'), css = read('styles.css');
+const pkg = JSON.parse(read('package.json'));
+const must = (ok, message) => { if (!ok) throw new Error(message); };
+must(pkg.version === '2.0.0-beta.1.5', 'La versión debe ser 1.9.89.');
+must(html.includes('<span class="play-glyph" aria-hidden="true">▶</span>'), 'El botón debe tener un glifo animable sin texto accesible duplicado.');
+must(app.includes('const wasPlaying = els.playBtn.classList.contains(\'is-playing\')'), 'La animación solo debe ejecutarse al cambiar el estado de reproducción.');
+must(app.includes('class="picker-art"') && app.includes('const coverSong = ids.map(songById).find(song => song?.coverBlob)'), 'El selector debe mostrar la portada disponible de cada playlist.');
+must(app.includes('Ya está añadida') && app.includes('Esta canción ya está en esa playlist.'), 'La UI debe identificar playlists que ya contienen la canción.');
+must(css.includes('#playBtn.play-btn {\n  width:48px !important; height:48px !important;'), 'El botón de transporte principal debe ser más pequeño.');
+must(css.includes('@keyframes playGlyphSwitch') && css.includes('.eq-section-heading') && css.includes('Liquid-glass volume rail'), 'Faltan los nuevos estilos principales.');
+must(css.includes('#playlistPickerList .picker-item') && css.includes('.eq-engine-modal.audio-eq-modal .eq-graph-panel'), 'Faltan estilos del selector o del ecualizador.');
+console.log('ẞetaMusic 1.9.16 visual refinement checks passed.');

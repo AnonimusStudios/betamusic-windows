@@ -1,0 +1,12 @@
+ẞetaMusic 1.9.84 — Widget settings and controls
+
+Cambios:
+- Restaurado el icono SVG de Play/Pause en todos los temas, con tamaño explícito y trazo heredado del color del botón.
+- El contorno animado del buscador de ẞetaPremium funciona en modo claro y oscuro y respeta el interruptor de Premium, el modo rendimiento y las preferencias de movimiento reducido.
+- Añadida una preferencia persistente para el fondo oscuro del Widget Premium: portada visible (predeterminado) o portada difuminada como ambiente.
+- Movido el selector Widget Clásico/Premium a Escritorio e integración con Windows; queda deshabilitado y atenuado cuando ẞetaPremium no está activo.
+- El widget clásico permanece sin cambios.
+
+Compatibilidad:
+- Se conserva la carpeta de datos y la base de datos existentes. La nueva preferencia usa el valor seguro `cover` por defecto; no requiere migración destructiva.
+- Ejecutar `npm run check` antes de distribuir.

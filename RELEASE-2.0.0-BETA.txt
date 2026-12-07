@@ -1,0 +1,13 @@
+ẞetaMusic 2.0.0 Beta 1.5 — Windows / Electron
+Base: BetaMusic 2.0.0 Beta.1 derivada del proyecto 1.9.89.
+
+CAMBIOS DE BETA 1.5
+- Edge de portada inmersiva adaptado al aro de 1.9.92, con anillo externo, máscara interior y esquinas redondeadas. Interruptor independiente en Personalizar ẞetaPremium.
+- La lista inmersiva conserva cola pasada, canción actual y cola futura; resalta y centra la canción en reproducción sin mutar la cola real.
+- Transición de salida de letras; metadatos alineados con la portada y títulos/artistas largos con ajuste controlado.
+- Nueva biblioteca inmersiva en la esquina inferior izquierda, con recomendaciones locales de canciones y álbumes en tarjetas 3D.
+- F10 abre/cierra el modo inmersivo. Ajustes > Atajos permite personalizar reproducción/pausa, aleatorio, siguiente, anterior, repetición y modo inmersivo.
+- No se añaden dependencias ni se cambia IndexedDB.
+
+VALIDACIÓN
+`npm run check` pasa las comprobaciones de regresión y la suite nueva de Beta 1.5. No equivale a una prueba en una sesión de Electron/Windows ni a una medición de audio en hardware real.

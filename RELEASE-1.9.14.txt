@@ -1,0 +1,18 @@
+ẞetaMusic 1.9.14 — WinUI, modo 3D, ecualizador lateral y letras
+
+CAMBIOS
+- Fondo dinámico ẞetaWinUI aplicado a tarjetas y superficies internas.
+- El modo 3D conserva profundidad visual, mantiene nítidos portada/textos/controles y reduce sombras cuando el widget es pequeño.
+- La apertura del EQ lateral ya no activa el grid antes de cambiar los límites de la ventana; se simplificó el flujo que podía producir un salto al aparecer el panel.
+- El lector de letras prueba etiquetas ID3 USLT/SYLT, comentarios FLAC, Vorbis en Ogg/Opus y el átomo MP4 ©lyr.
+- Para canciones añadidas por versiones anteriores, la ventana de letras reexamina el audio almacenado y guarda solo los metadatos recuperados.
+- La importación permite asociar LRC a canciones nuevas y existentes, evitando coincidencias ambiguas por nombre repetido.
+- La búsqueda LRCLIB admite título sin artista útil y mantiene un umbral de coincidencia para evitar devolver letras de otra canción.
+
+SEGURIDAD
+- No se incorporan cambios de endurecimiento de seguridad en esta versión; se posponen para una versión posterior, según lo acordado.
+
+VALIDACIÓN
+- `npm run check` terminó correctamente en el entorno de trabajo.
+- Se añadieron pruebas sintéticas para ID3 USLT/SYLT, FLAC Vorbis comments, Ogg/Opus y MP4 ©lyr, además de las pruebas anteriores de geometría, cola y controles.
+- No se generó un instalador EXE y no se pudo validar la interfaz mediante ejecución gráfica real en Windows en este entorno.

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="ẞetaMusic 2.0.0 Beta 1.5: reproductor musical local con estadísticas y compatibilidad de metadatos sin conexión.">
+  <title>ẞetaMusic 2.0.0 Beta 1.5</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/offline-metadata-reader.js" defer></script>
+  <script src="statistics.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="premium-dynamic-glow" id="premiumDynamicGlow" aria-hidden="true" hidden></div>
+  <div class="immersive-layer" id="immersiveLayer" role="dialog" aria-modal="true" aria-label="Modo inmersivo" aria-hidden="true" tabindex="-1" hidden>
+    <button class="immersive-icon-btn immersive-exit-btn" id="immersiveExitBtn" type="button" title="Salir (Esc)" aria-label="Salir del modo inmersivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="immersive-stage" id="immersiveStage">
+      <aside class="immersive-library-panel" id="immersiveLibraryPanel" aria-label="Recomendaciones de tu biblioteca" hidden>
+        <div class="immersive-library-heading"><div><span>ẞETAMUSIC · DISCOVER</span><strong>Para escuchar ahora</strong><small>Selección basada en tu biblioteca y tus escuchas</small></div><button type="button" id="immersiveLibraryClose" aria-label="Cerrar recomendaciones">×</button></div>
+        <div class="immersive-library-grid" id="immersiveLibraryGrid"></div>
+      </aside>
+      <section class="immersive-feature" aria-label="Reproducción actual">
+        <div class="immersive-cover" id="immersiveCover">
+          <img id="immersiveCoverImg" alt="Portada del álbum" hidden>
+          <div class="immersive-cover-fallback" id="immersiveCoverFallback">♫</div>
+          <button class="immersive-cover-lyrics-btn" id="immersiveCoverLyricsBtn" type="button" title="Mostrar letras" aria-label="Mostrar letras"><span aria-hidden="true">♫</span></button>
+        </div>
+        <div class="immersive-meta"><h2 id="immersiveTitle"></h2><p id="immersiveArtist"></p></div>
+        <div class="immersive-controls">
+          <button class="immersive-ctl" id="immersivePrev" type="button" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7V5Z"/></svg></button>
+          <button class="immersive-ctl immersive-play" id="immersivePlay" type="button" title="Reproducir" aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg></button>
+          <button class="immersive-ctl" id="immersiveNext" type="button" title="Siguiente" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7V5Z"/></svg></button>
+        </div>
+      </section>
+      <section class="immersive-lyrics-panel" id="immersiveLyricsPanel" aria-label="Letras de la canción" hidden>
+        <div class="immersive-lyrics-heading"><span>ẞETAMUSIC · LYRICS</span><strong id="immersiveLyricsTitle">Letras</strong><small id="immersiveLyricsStatus">Preparando letras…</small></div>
+        <div class="immersive-lyrics-content lyrics-content" id="immersiveLyricsContent" aria-live="polite"><div class="lyrics-loading">♫<span>Las letras aparecerán aquí.</span></div></div>
+      </section>
+      <div class="immersive-timeline"><span id="immersiveCurrent">0:00</span><input id="immersiveSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción"><span id="immersiveDuration">0:00</span></div>
+    </div>
+    <button class="immersive-icon-btn immersive-library-btn" id="immersiveLibraryBtn" type="button" title="Explorar recomendaciones" aria-label="Explorar recomendaciones" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5v6.5H4zM13.5 5.5H20v6.5h-6.5zM4 15h6.5v4H4zM13.5 15H20v4h-6.5z"/></svg></button>
+    <button class="immersive-icon-btn immersive-playlist-btn" id="immersivePlaylistBtn" type="button" title="Abrir cola de reproducción" aria-label="Abrir cola de reproducción" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h8M18 14v7m-3.5-3.5h7"/></svg></button>
+    <aside class="immersive-playlist-panel" id="immersivePlaylistPanel" aria-label="Cola de reproducción" hidden>
+      <div class="immersive-playlist-heading"><div><span>ẞETAMUSIC · UP NEXT</span><strong>Lista de reproducción</strong></div><button type="button" id="immersivePlaylistClose" aria-label="Cerrar lista">×</button></div>
+      <div class="immersive-playlist-list" id="immersivePlaylistList"></div>
+    </aside>
+  </div>
+
+<div class="win-command-strip" id="winCommandStrip" aria-label="Navegación de ẞetaWin">
+    <div class="win-command-title" aria-hidden="true"><span class="win-command-led"></span></div>
+    <div class="win-nav-slot" id="winNavSlot"></div>
+    <div class="win-command-state" aria-hidden="true"><span class="win-state-line"></span></div>
+  </div>
+  <section class="win-track-stage" id="winTrackStage" aria-label="Canción actual"></section>
+  <section class="win-library-deck" id="winLibraryDeck" aria-label="Biblioteca musical"></section>
+  <aside class="win-queue-rail" id="winQueueRail" aria-label="Cola de reproducción"></aside>
+  <section class="win-player-dock" id="winPlayerDock" aria-label="Controles de reproducción"></section>
+  
+  <header class="topbar glass">
+    <div class="brand-block">
+      <div class="brand-mark"><img src="beta-icon.png" alt=""></div>
+      <div><strong>ẞetaMusic</strong><small>VERSION 2.0.0 BETA 1.5</small></div>
+    </div>
+    <label class="search-box" for="librarySearch">
+      <span aria-hidden="true">⌕</span>
+      <input id="librarySearch" type="search" placeholder="Buscar canción, artista, álbum o playlist..." autocomplete="off">
+      <kbd>Ctrl K</kbd>
+    </label>
+    <div class="header-actions">
+      <div class="header-group audio-group">
+        <span class="header-group-label">AUDIO</span>
+        <button class="icon-btn" id="toggleEq" type="button" title="Ecualizador profesional · ẞeta Audio Engine">EQ</button>
+        <button class="icon-btn immersive-launch-btn" id="immersiveToggle" type="button" title="Modo inmersivo" aria-label="Modo inmersivo" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+        <button class="icon-btn bpm-launch-btn" id="betaBpmBtn" type="button" title="Análisis y flujo inteligente ẞetaBPM">BPM</button>
+      </div>
+      <div class="header-group view-group">
+        <span class="header-group-label">VISTA</span>
+        <button class="icon-btn" id="statsBtn" type="button" title="Estadísticas">▥</button>
+        <button class="icon-btn" id="miniBtn" type="button" title="Mini reproductor">▣</button>
+        <button class="icon-btn" id="widgetQuickBtn" type="button" title="Mostrar u ocultar widget de escritorio" aria-pressed="false">▧</button>
+      </div>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Configuración">⚙</button>
+      <button class="icon-btn" id="togglePlaylist" type="button" title="Mostrar cola" aria-pressed="true">☷</button>
+      <input id="filePicker" type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav,.aac,.webm" multiple hidden>
+      <input id="folderPicker" type="file" webkitdirectory directory multiple accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav,.aac,.webm,.aiff,.opus,.wma,.lrc" hidden>
+    </div>
+  </header>
+
+  <!-- ẞetaPremium: layout layer. Existing player controls and library nodes are moved here at runtime. -->
+  <div class="premium-nav-strip" id="premiumNavStrip" aria-label="Navegación de la biblioteca">
+    <div class="premium-nav-inner" id="premiumNavSlot"></div>
+  </div>
+  <div class="premium-workspace" id="premiumWorkspace" aria-label="Vista de álbum ẞetaPremium">
+    <section class="premium-album-stage" id="premiumAlbumStage" aria-label="Portada y controles del álbum">
+      <div class="premium-extra-actions" id="premiumExtraActions" aria-label="Acciones de la canción"></div>
+      <div class="premium-transport-slot" id="premiumTransportSlot" aria-label="Controles de reproducción"></div>
+    </section>
+    <section class="premium-library-deck" id="premiumLibraryDeck" aria-label="Canciones del álbum">
+      <header class="premium-album-heading" id="premiumAlbumHeading">
+        <div class="premium-album-heading-copy">
+          <span class="premium-kicker" id="premiumAlbumKicker">TU BIBLIOTECA</span>
+          <h1 id="premiumAlbumTitle">Canciones</h1>
+          <p id="premiumAlbumArtist">Toda tu música local</p>
+          <span class="premium-album-meta" id="premiumAlbumMeta">Tu colección musical</span>
+        </div>
+        <div class="premium-rating" id="premiumAlbumRating" aria-label="Valoración del álbum">
+          <strong id="premiumRatingValue">—</strong><span>/5</span>
+          <div class="premium-rating-dots" id="premiumRatingDots" aria-hidden="true">○○○○○</div>
+        </div>
+      </header>
+    </section>
+  </div>
+  <div class="premium-player-bar" id="premiumPlayerBar" aria-label="Reproductor inferior">
+    <div class="premium-track-summary" id="premiumTrackSummary"></div>
+    <div class="premium-timeline-slot" id="premiumTimelineSlot"></div>
+    <div class="premium-player-right">
+      <div class="premium-queue-toggle-slot" id="premiumQueueToggleSlot"></div>
+      <div class="premium-volume-slot" id="premiumVolumeSlot"></div>
+    </div>
+  </div>
+  <aside class="premium-queue-rail" id="premiumQueueRail" aria-label="Cola de reproducción" aria-hidden="true"></aside>
+
+  <main class="workspace">
+    <section class="hero-grid">
+      <article class="now-playing glass">
+        <div class="cover-wrap" id="coverWrap">
+          <div class="cover-glow"></div>
+          <img id="coverArt" src="" alt="Portada del álbum" hidden>
+          <div class="cover-fallback" id="coverFallback">♫</div>
+          <span class="quality-pill" id="qualityPill">LOCAL</span>
+            </div>
+        <div class="track-info">
+          <span class="eyebrow">Reproduciendo ahora</span>
+          <h1 id="nowTitle">Ninguna canción seleccionada</h1>
+          <p id="nowArtist">Añade tus archivos de audio para comenzar</p>
+          <span class="now-album" id="nowAlbum">Biblioteca local</span>
+          <div class="now-track-actions">
+            <button id="nowFavoriteBtn" class="favorite-big" type="button" title="Favorito" aria-label="Marcar como favorita">♡</button>
+            <button id="nowAddPlaylistBtn" class="now-add-playlist-btn" type="button" title="Añadir canción a una playlist" aria-label="Añadir a playlist">＋</button>
+            <button id="nowLyricsBtn" class="now-lyrics-btn" type="button" title="Mostrar letras" aria-label="Mostrar letras" disabled>♫</button>
+            <button id="nowSongActionsBtn" class="now-song-actions-btn" type="button" title="Acciones de la canción" aria-label="Acciones de la canción" disabled>⋯</button>
+          </div>
+        </div>
+      </article>
+
+      <section class="player-card glass">
+        <div class="winui-player-identity" id="winuiPlayerIdentity" aria-label="Canción actual">
+          <div class="winui-player-art"><img id="winuiPlayerArt" src="" alt="" hidden><span id="winuiPlayerGlyph" aria-hidden="true">♫</span><i aria-hidden="true"></i></div>
+          <div class="winui-player-copy"><span class="winui-playing-label"><b></b> NOW PLAYING</span><strong id="winuiPlayerTitle">Ninguna canción seleccionada</strong><small id="winuiPlayerArtist">Tu música aparecerá aquí</small></div>
+        </div>
+        <div class="timeline-row"><span id="currentTime">0:00</span><div class="seek-track" id="seekTrack"><div class="seek-fill" id="seekFill"><span class="seek-glint" aria-hidden="true"></span></div><span class="seek-head" id="seekHead" aria-hidden="true"></span><input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posición de la canción"></div><span id="duration">0:00</span></div>
+        <div class="transport">
+          <button class="round-btn subtle" id="shuffleBtn" type="button">⤨</button>
+          <button class="round-btn" id="prevBtn" type="button">⏮</button>
+          <button class="play-btn" id="playBtn" type="button" aria-label="Reproducir" title="Reproducir"><span class="play-glyph" aria-hidden="true">▶</span></button>
+          <button class="round-btn" id="nextBtn" type="button">⏭</button>
+          <button class="round-btn subtle repeat-btn" id="repeatBtn" type="button">↻</button>
+        </div>
+        <div class="volume-row"><span>VOL</span><input id="volumeBar" type="range" min="0" max="1" value="0.9" step="0.01"><span id="volumeLabel">90%</span></div>
+
+      </section>
+    </section>
+
+    <section class="content-layout">
+      <section class="library-panel glass">
+        <div class="section-head">
+          <div><span class="eyebrow">BIBLIOTECA</span><h2 id="sectionTitle">Canciones</h2></div>
+          <div class="view-tabs" role="tablist">
+            <button class="tab-btn active" data-view="songs">Canciones</button>
+            <button class="tab-btn" data-view="favorites">Favoritas</button>
+            <button class="tab-btn" data-view="playlists">Playlists</button>
+            <button class="tab-btn" data-view="recent">Recientes</button>
+            <button class="tab-btn" data-view="most">Más reproducidas</button>
+            <button class="tab-btn recommendation-tab" data-view="recommendations">Para ti</button>
+            <button class="tab-btn" data-view="albums">Álbumes</button>
+            <button class="tab-btn" data-view="artists">Artistas</button>
+            <button class="tab-btn online-tab" data-view="online">Online</button>
+          </div>
+        </div>
+        <div class="library-toolbar">
+          <span id="viewDescription">Toda tu música local</span>
+          <div class="library-toolbar-actions" id="libraryToolbarActions"></div>
+        </div>
+        <div class="library-body" id="libraryBody"></div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="queue-panel glass" id="playlistPanel">
+          <div class="panel-head"><div><span class="eyebrow">COLA DE REPRODUCCIÓN</span><h3>A continuación</h3></div><span class="count-badge" id="queueCount">0</span></div>
+          <div class="queue-list" id="queueList"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <footer class="statusbar glass" aria-hidden="true">
+    <span id="libraryStatus">0 canciones locales</span><span class="status-separator">•</span><span id="storageStatus">IndexedDB listo</span>
+    <span class="footer-spacer"></span><span id="statsStatus">0 favoritas · 0 playlists</span><span class="status-separator">•</span><span id="onlineStatus">Online desconectado</span>
+  </footer>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="startup-intro" id="startupIntro" role="status" aria-label="Iniciando ẞetaMusic">
+  <div class="startup-aura startup-aura-one"></div><div class="startup-aura startup-aura-two"></div>
+  <div class="startup-content">
+    <img class="startup-brand-icon" src="beta-icon.png" alt="" />
+    <div class="startup-wordmark"><span class="startup-beta">ẞeta</span><span class="startup-music">Music</span></div>
+    <div class="startup-tagline">TU MÚSICA, SIN LÍMITES</div>
+    <div class="startup-loader"><span></span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="playlistModal" aria-hidden="true">
+  <section class="modal-card glass">
+    <div class="modal-head"><div><span class="eyebrow">ẞETAMUSIC</span><h2 id="playlistModalTitle">Nueva playlist</h2></div><button id="closePlaylistModal" class="settings-close" type="button">×</button></div>
+    <input id="playlistNameInput" class="modal-input" type="text" maxlength="80" placeholder="Nombre de la playlist">
+    <div class="modal-actions"><button id="cancelPlaylistBtn" class="secondary-btn" type="button">Cancelar</button><button id="confirmPlaylistBtn" class="primary-btn" type="button">Crear playlist</button></div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="playlistPickerModal" aria-hidden="true">
+  <section class="modal-card glass"><div class="modal-head"><div><span class="eyebrow">AÑADIR A</span><h2>Elegir playlist</h2></div><button id="closePickerModal" class="settings-close" type="button">×</button></div><div id="playlistPickerList" class="picker-list"></div><button id="createFromPickerBtn" class="secondary-btn full-btn" type="button">＋ Crear nueva playlist</button></section>
+</div>
+
+
+<div class="settings-overlay beta-bpm-overlay" id="betaBpmOverlay" aria-hidden="true">
+  <section class="settings-modal glass beta-bpm-modal" role="dialog" aria-modal="true" aria-labelledby="betaBpmTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETAMUSIC 1.9.89 · AUDIO INTELLIGENCE</span><h2 id="betaBpmTitle">ẞetaBPM</h2><p class="modal-subtitle">Analiza el tempo y la intensidad localmente. Los resultados se guardan junto a los metadatos de cada canción.</p></div><button class="settings-close" id="closeBetaBpmBtn" type="button" aria-label="Cerrar ẞetaBPM">×</button></div>
+    <div class="settings-content beta-bpm-content">
+      <div class="bpm-metrics"><article class="bpm-metric-card"><span>Biblioteca analizada</span><strong id="bpmAnalyzedCount">0 / 0 analizadas</strong></article><article class="bpm-metric-card"><span>Canción actual</span><strong id="bpmCurrentValue">Reproduce o selecciona una canción local.</strong></article></div>
+      <div class="settings-section"><span class="settings-section-title">MODO DE ORGANIZACIÓN</span>
+        <div class="setting-item"><div class="setting-info"><strong>Motor ẞetaBPM</strong><span>Elige cómo debe organizar la cola cuando pulses Aplicar flujo.</span></div><select id="bpmModeSelect" class="settings-select"><option value="smart">Smart Flow · tempo compatible</option><option value="energy">Energy Flow · curva de energía</option><option value="custom" selected>Custom Flow · tempo + energía</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Perfil de sesión</strong><span>Modifica la intensidad objetivo para la evolución de la sesión.</span></div><select id="bpmSessionSelect" class="settings-select"><option value="chill">Chill · relajado</option><option value="balanced" selected>Balanced · equilibrado</option><option value="energy">Energy · más intenso</option><option value="custom">Custom · curva amplia</option></select></div>
+        <p class="bpm-mode-description" id="bpmModeDescription">Custom Flow combina tempo e intensidad.</p>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">ANÁLISIS</span>
+        <div class="bpm-analysis-note">El análisis procesa una canción cada vez, toma hasta 45 segundos de audio como muestra y guarda los resultados. No analiza toda la biblioteca automáticamente. Los BPM son estimaciones y pueden necesitar corrección en canciones de ritmo irregular.</div>
+        <div class="bpm-action-row"><button class="secondary-btn" id="bpmAnalyzeCurrentBtn" type="button">Analizar canción actual</button><button class="primary-btn" id="bpmAnalyzeLibraryBtn" type="button">Analizar canciones pendientes</button></div>
+        <div class="bpm-status-panel" aria-live="polite"><span class="bpm-status-dot"></span><span id="bpmAnalysisStatus">Listo para analizar. Los datos existentes no se borrarán.</span></div>
+        <div class="bpm-action-row bpm-secondary-actions"><button class="secondary-btn" id="bpmStopBtn" type="button" disabled>Detener análisis</button><button class="primary-btn" id="bpmApplyFlowBtn" type="button">Aplicar flujo a la cola</button></div>
+      </div>
+      <div class="bpm-footnote">ẞetaBPM no modifica los archivos originales, la biblioteca de audio ni las listas guardadas. La compatibilidad de tempo es aproximada; esta versión no analiza armonía musical.</div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass"><div class="settings-header"><div><span class="settings-eyebrow">ẞETAMUSIC 1.9.89</span><h2>Configuración</h2></div><button class="settings-close" id="closeSettingsBtn" type="button">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">APARIENCIA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Interfaz de ẞetaMusic</strong><span>Cada tema tiene su propia distribución visual. La biblioteca, los datos y las funciones se comparten.</span></div><select id="interfaceModeSelect" class="settings-select"><option value="classic">ẞetaClasic (predeterminada)</option><option value="modern">ẞetaDesing — Nueva interfaz</option><option value="swag">ẞetaSwag — Music command center</option><option value="win">ẞetaWin — Spatial Audio Workspace</option><option value="winui">ẞetaWinUi — Fluent Rounded Studio</option><option value="premium">ẞetaPremium — Album Focus</option></select></div>
+        <div class="setting-item premium-settings-entry" id="premiumSettingsEntry" hidden><div class="setting-info"><strong>Personalizar ẞetaPremium</strong><span>Modo de color, intensidad del ambiente, animación de búsqueda, biblioteca y widget exclusivo de ẞetaPremium.</span></div><button class="secondary-btn" id="openPremiumSettingsBtn" type="button">Configurar ẞetaPremium</button></div>
+        <div class="setting-item design-settings-entry" id="designSettingsEntry" hidden><div class="setting-info"><strong>Personalizar ẞetaDesing</strong><span>Configura el tamaño del reproductor, la distribución de los controles, los colores y las animaciones de este tema.</span></div><button class="secondary-btn" id="openDesignSettingsBtn" type="button">Abrir ajustes del tema</button></div>
+        <div class="setting-item swag-settings-entry" id="swagSettingsEntry" hidden><div class="setting-info"><strong>Personalizar ẞetaSwag</strong><span>Elige la paleta de colores de Swag o deja que se adapte automáticamente a la portada de cada canción.</span></div><button class="secondary-btn" id="openSwagSettingsBtn" type="button">Configurar ẞetaSwag</button></div>
+        <div class="setting-item win-settings-entry" id="winSettingsEntry" hidden><div class="setting-info"><strong>Personalizar ẞetaWin</strong><span>Una configuración propia para la estética, la portada, la densidad y el movimiento de Spatial Audio Workspace.</span></div><button class="secondary-btn" id="openWinSettingsBtn" type="button">Configurar ẞetaWin</button></div>
+        <div class="setting-item winui-settings-entry" id="winuiSettingsEntry" hidden><div class="setting-info"><strong>Personalizar ẞetaWinUi</strong><span>Colores, portada, densidad y animaciones de la interfaz Fluent Rounded Studio.</span></div><button class="secondary-btn" id="openWinUiSettingsBtn" type="button">Configurar ẞetaWinUi</button></div>
+
+        
+      </div>
+      <div class="settings-section"><span class="settings-section-title">ATAJOS DE TECLADO</span>
+        <div class="settings-info-card"><strong>Controles rápidos</strong><span>Selecciona un campo y pulsa la combinación que quieras asignar. Los cambios se guardan localmente y pueden restablecerse en cualquier momento. No se capturan atajos mientras escribes en otros campos.</span></div>
+        <div class="setting-item"><div class="setting-info"><strong>Modo inmersivo</strong><span>Abrir o cerrar el modo inmersivo de ẞetaPremium.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutImmersive" data-keyboard-shortcut="immersive" readonly aria-label="Atajo para modo inmersivo"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="immersive">Restablecer</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Reproducir / Pausar</strong><span>Alternar la reproducción actual.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutPlayPause" data-keyboard-shortcut="playPause" readonly aria-label="Atajo para reproducir o pausar"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="playPause">Restablecer</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Modo aleatorio</strong><span>Activar o desactivar la reproducción aleatoria.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutShuffle" data-keyboard-shortcut="shuffle" readonly aria-label="Atajo para modo aleatorio"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="shuffle">Restablecer</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Canción siguiente</strong><span>Pasar a la siguiente canción de la cola.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutNext" data-keyboard-shortcut="next" readonly aria-label="Atajo para canción siguiente"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="next">Restablecer</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Canción anterior</strong><span>Volver a la canción anterior.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutPrevious" data-keyboard-shortcut="previous" readonly aria-label="Atajo para canción anterior"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="previous">Restablecer</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Repetición</strong><span>Cambiar entre sin repetición, repetir lista y repetir canción.</span></div><div class="shortcut-setting-control"><input class="shortcut-capture-input" id="shortcutRepeat" data-keyboard-shortcut="repeat" readonly aria-label="Atajo para repetición"><button class="secondary-btn shortcut-reset-btn" type="button" data-shortcut-reset="repeat">Restablecer</button></div></div>
+        <div class="setting-item shortcut-reset-all-row"><div class="setting-info"><strong>Configuración predeterminada</strong><span>Recupera las combinaciones originales.</span></div><button class="secondary-btn" id="resetAllShortcutsBtn" type="button">Restablecer todos</button></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">BIBLIOTECA Y COLECCIÓN</span>
+        <div class="setting-item"><div class="setting-info"><strong>Añadir música</strong><span>Importa archivos de audio o una carpeta completa a tu biblioteca local.</span></div><div class="setting-control"><button class="secondary-btn" id="addMusicFromSettingsBtn" type="button">Añadir archivos</button><button class="secondary-btn" id="addFolderFromSettingsBtn" type="button">Añadir carpeta</button></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Presentación de canciones</strong><span>Elige cómo se muestran las canciones de tu biblioteca.</span></div><select id="libraryViewMode" class="settings-select"><option value="list">Lista detallada</option><option value="grid">Cuadrícula de portadas</option></select></div>
+        <div class="setting-item duplicate-cleanup-setting"><div class="setting-info"><strong>Eliminar canciones repetidas</strong><span>Compara título, artista, álbum y duración. Si la duración no está disponible, exige también el mismo nombre y tamaño de archivo. Actualiza playlists e historial; no borra archivos originales del disco.</span><small id="duplicatesStatus" class="library-folder-status">Aún no se ha analizado la biblioteca.</small></div><button id="removeDuplicatesBtn" class="secondary-btn" type="button">Buscar y eliminar</button></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">REPRODUCCIÓN</span>
+        <div class="setting-item"><div class="setting-info"><strong>Crossfade</strong><span>Mezcla suavemente una canción con la siguiente.</span></div><label class="switch"><input type="checkbox" id="crossfadeToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item setting-range-item"><div class="setting-info"><strong>Duración del crossfade</strong><span>Tiempo de solapamiento entre canciones.</span></div><div class="setting-control"><input id="crossfadeSeconds" type="range" min="1" max="12" step="1"><output id="crossfadeSecondsValue">5 s</output></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Reproducción sin pausas</strong><span>Prepara la siguiente pista para reducir silencios entre canciones.</span></div><label class="switch"><input type="checkbox" id="gaplessToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>ReplayGain / normalización</strong><span>Usa la ganancia ReplayGain del archivo cuando esté disponible.</span></div><label class="switch"><input type="checkbox" id="replayGainToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Limitador final</strong><span>Protección adicional contra picos y clipping.</span></div><label class="switch"><input type="checkbox" id="limiterToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>ẞeta Audio Engine</strong><span>Abre el ecualizador de 10/20 bandas, filtros paramétricos, perfiles, preamp y protección de picos.</span></div><button class="secondary-btn" id="openEqFromSettingsBtn" type="button">Abrir ecualizador</button></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">CONTROLES DE ENTRADA Y SALIDA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Fade-in</strong><span>Entrada suave al comenzar una canción.</span></div><label class="switch"><input type="checkbox" id="fadeInToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item setting-range-item"><div class="setting-info"><strong>Duración del fade-in</strong></div><div class="setting-control"><input id="fadeInSeconds" type="range" min="0" max="5" step="0.1"><output id="fadeInSecondsValue">0.8 s</output></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Fade-out</strong><span>Salida suave al detener la reproducción.</span></div><label class="switch"><input type="checkbox" id="fadeOutToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item setting-range-item"><div class="setting-info"><strong>Duración del fade-out</strong></div><div class="setting-control"><input id="fadeOutSeconds" type="range" min="0" max="5" step="0.1"><output id="fadeOutSecondsValue">0.8 s</output></div></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">RENDIMIENTO Y EFECTOS</span>
+        <div class="setting-item"><div class="setting-info"><strong>Modo rendimiento</strong><span>Desactiva automáticamente Glass, transparencia y animaciones para priorizar la fluidez. Al desactivarlo se restauran los ajustes anteriores.</span></div><label class="switch"><input type="checkbox" id="performanceModeToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Glass / desenfoque</strong><span>Activa o desactiva el efecto de cristal en los paneles.</span></div><label class="switch"><input type="checkbox" id="glassEffectToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Transparencia de paneles</strong><span>Permite fondos translúcidos o los vuelve opacos.</span></div><label class="switch"><input type="checkbox" id="transparencyToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones de interfaz</strong><span>Transiciones entre secciones, portadas y controles.</span></div><label class="switch"><input type="checkbox" id="animationsToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Fondo dinámico de portada</strong><span>Usa la portada actual como ambiente visual desenfocado, como en versiones anteriores. Desactívalo para conservar el fondo estático clásico.</span></div><label class="switch"><input type="checkbox" id="dynamicBackgroundToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Animación de inicio</strong><span>Muestra la presentación cinematográfica de ẞetaMusic al abrir la aplicación. El cambio se aplica en el próximo inicio.</span></div><label class="switch"><input type="checkbox" id="startupAnimationToggle" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-section desktop-experience-settings"><span class="settings-section-title">ESCRITORIO E INTEGRACIÓN CON WINDOWS</span>
+        <div class="setting-item"><div class="setting-info"><strong>Widget flotante de escritorio</strong><span>Abre un widget premium personalizable que comparte la reproducción de ẞetaMusic. Incluye colores adaptativos, opacidad, esquinas, estilos, posición fija y una cola acoplada.</span></div><label class="switch"><input type="checkbox" id="desktopWidgetToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Widget siempre visible</strong><span>Mantiene el widget por encima de otras ventanas, mientras esté abierto.</span></div><label class="switch"><input type="checkbox" id="widgetAlwaysOnTopToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Fijar posición del widget</strong><span>Bloquea el arrastre para que no puedas moverlo accidentalmente. Puedes volver a desbloquearlo desde el propio widget.</span></div><label class="switch"><input type="checkbox" id="widgetPinnedToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item setting-unavailable" id="widgetPresentationSetting" aria-disabled="true"><div class="setting-info"><strong>Presentación del widget</strong><span>Selecciona Widget Clásico o Widget Premium. Solo puedes cambiar esta opción con ẞetaPremium activo. Los demás temas utilizan el Widget Clásico.</span></div><select id="premiumWidgetPresentationSelect" class="settings-select" disabled><option value="classic">Widget Clásico</option><option value="premium">Widget Premium</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Color dinámico</strong><span>Adapta el ambiente y los controles a la portada de la canción actual, usa un color personalizado o un acabado monocromático.</span></div><select id="widgetColorModeSelect" class="settings-select"><option value="cover">Adaptar a la portada</option><option value="custom">Color personalizado</option><option value="mono">Monocromático</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Color personalizado</strong><span>Se usa cuando el modo de color está configurado en «Color personalizado».</span></div><input type="color" id="widgetAccentColorInput" value="#a99aff" aria-label="Color personalizado del widget"></div>
+        <div class="setting-item"><div class="setting-info"><strong>Transparencia del widget en el escritorio</strong><span>Desactívala para mostrar el widget y su lista con fondo sólido, sin transparencia de ventana.</span></div><label class="switch"><input type="checkbox" id="widgetTransparencyToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item setting-range-item"><div class="setting-info"><strong>Nivel de opacidad</strong><span>Solo se aplica cuando la transparencia está activada.</span></div><div class="setting-control"><input type="range" id="widgetOpacityRange" min="40" max="100" step="1" value="94"><output id="widgetOpacityValue">94%</output></div></div>
+        <div class="setting-item setting-range-item"><div class="setting-info"><strong>Redondeado de esquinas</strong><span>Ajusta la forma del panel y la lista acoplada.</span></div><div class="setting-control"><input type="range" id="widgetCornerRadiusRange" min="8" max="32" step="1" value="22"><output id="widgetCornerRadiusValue">22 px</output></div></div>
+        <div class="setting-item"><div class="setting-info"><strong>Mostrar álbum</strong><span>Muestra el nombre del álbum debajo del artista.</span></div><label class="switch"><input type="checkbox" id="widgetShowAlbumToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Mostrar control de volumen</strong><span>Permite ajustar el volumen directamente desde el widget.</span></div><label class="switch"><input type="checkbox" id="widgetShowVolumeToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Mostrar portada</strong><span>Activa o desactiva la ilustración del álbum en el panel del widget.</span></div><label class="switch"><input type="checkbox" id="widgetShowCoverToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Mostrar barra de progreso</strong><span>Permite buscar una posición de la canción desde el widget.</span></div><label class="switch"><input type="checkbox" id="widgetShowProgressToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Resplandor ambiental</strong><span>Activa la luz dinámica basada en el color de la portada.</span></div><label class="switch"><input type="checkbox" id="widgetGlowToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Elemento principal de cada canción</strong><span>Elige si la lista muestra el número de orden o una miniatura de la portada. Las miniaturas se cargan solo para las pistas visibles.</span></div><select id="widgetQueueItemDisplaySelect" class="settings-select"><option value="number">Número de canción</option><option value="cover">Portada de la canción</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Colores de la lista del widget</strong><span>Usa el mismo color dinámico de la portada en la cola acoplada. Desactívalo para mantener la lista en tonos neutros.</span></div><label class="switch"><input type="checkbox" id="widgetQueueMatchColorToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Fondo de la lista de canciones</strong><span>Conserva el fondo negro clásico o utiliza un fondo dinámico con matices extraídos de la portada actual.</span></div><select id="widgetQueueBackgroundModeSelect" class="settings-select"><option value="black">Negro clásico</option><option value="dynamic">Dinámico según la portada</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Modo de controles del widget</strong><span>Simple muestra anterior, reproducir/pausar y siguiente. Avanzado añade aleatorio y repetir con el estado sincronizado con ẞetaMusic.</span></div><select id="widgetControlModeSelect" class="settings-select"><option value="simple">Simple</option><option value="advanced">Avanzado</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Tema del widget Premium</strong><span>Elige entre el aspecto claro o el oscuro del widget Premium. No afecta al widget clásico.</span></div><select id="widgetPremiumThemeSelect" class="settings-select"><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
+        <div class="setting-item setting-unavailable" id="widgetPremiumDarkBackgroundSetting" aria-disabled="true"><div class="setting-info"><strong>Fondo del widget Premium oscuro</strong><span>Solo se aplica al Widget Premium cuando está en modo oscuro y ẞetaPremium está activo.</span></div><select id="widgetPremiumDarkBackgroundModeSelect" class="settings-select" disabled><option value="cover">Portada visible (actual)</option><option value="diffuse">Portada difuminada</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Color de fondo según la portada</strong><span>Tiñe el fondo del widget Premium, incluida la lista de reproducción, con el color dominante de la portada, tanto en modo claro como oscuro.</span></div><label class="switch"><input type="checkbox" id="widgetCoverTintToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Modo inmersivo 3D · EXPERIMENTAL</strong><span>Prueba una profundidad visual marcada en la portada, los controles y las capas del widget. Es experimental; desactívala si notas efectos visuales extraños o menor fluidez.</span></div><label class="switch"><input type="checkbox" id="widgetExperimental3DToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Animación del cuadro de búsqueda del widget</strong><span>Activa el contorno luminoso que gira alrededor del buscador de la lista. Al desactivarlo, el adorno desaparece por completo.</span></div><label class="switch"><input type="checkbox" id="widgetSearchAnimationToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Ocultación automática en los bordes</strong><span>Acerca la ventana principal a un borde de la pantalla. Se deslizará dejando una pestaña ẞeta para volver a mostrarla.</span></div><label class="switch"><input type="checkbox" id="edgeAutoHideToggle"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Borde de ocultación</strong><span>Elige dónde se oculta la ventana cuando la acercas al borde seleccionado.</span></div><select id="edgeHidePositionSelect" class="settings-select"><option value="right">Derecho</option><option value="left">Izquierdo</option><option value="top">Superior</option><option value="bottom">Inferior</option><option value="nearest">Borde más cercano</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Seguir activo al cerrar la ventana principal</strong><span>Si el widget está abierto, cerrar la ventana principal la oculta en vez de terminar ẞetaMusic. Puedes volver a abrirla desde el widget.</span></div><label class="switch"><input type="checkbox" id="keepRunningInBackgroundToggle" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item desktop-action-row"><div class="setting-info"><strong>Controles de escritorio</strong><span>Abre u oculta el widget, o coloca la ventana principal en el borde configurado.</span></div><div class="desktop-action-buttons"><button id="openDesktopWidgetBtn" class="secondary-btn" type="button">Abrir widget</button><button id="toggleDesktopWidgetBtn" class="secondary-btn" type="button">Mostrar / ocultar</button><button id="hideMainToEdgeBtn" class="secondary-btn" type="button">Ocultar en el borde</button></div></div>
+        <div class="settings-info-card"><strong>Datos y rendimiento</strong><span>La posición, el tamaño y los ajustes visuales se guardan localmente. El widget reutiliza la reproducción actual y no cambia IndexedDB, canciones, listas ni favoritos. Activa «Acoplar» en el widget para expandir la lista a toda la altura de la pantalla y dejar que se oculte en el borde.</span></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">CUENTA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Cuenta de Google</strong><span id="googleAccountStatus">Opcional. La cuenta solo se asocia localmente en este equipo; aún no hay sincronización ni contador global.</span></div><button id="googleAccountBtn" class="secondary-btn" type="button">Conectar con Google</button></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">ẞETA ONLINE</span>
+        <div class="setting-item"><div class="setting-info"><strong>Catálogo online</strong><span>ẞetaMusic puede buscar y reproducir música disponible a través de una API de catálogo independiente.</span></div><button id="settingsOnlineBtn" class="secondary-btn" type="button">Configurar</button></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">DATOS</span>
+        <div class="settings-info-card"><strong>Biblioteca local</strong><span>Favoritos, playlists, historial y estadísticas se guardan en IndexedDB.</span></div>
+        <div class="setting-item data-danger-item"><div class="setting-info"><strong>Borrar biblioteca</strong><span>Elimina la música importada de ẞetaMusic, las playlists y el historial. No borra los archivos originales ni tus preferencias.</span></div><button id="clearLibraryBtn" class="setting-danger-btn" type="button">Borrar</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-overlay design-settings-overlay" id="designSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass design-settings-modal" role="dialog" aria-modal="true" aria-labelledby="designSettingsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETADESING · PERSONALIZACIÓN</span><h2 id="designSettingsTitle">Ajustes del tema</h2><p class="modal-subtitle">Estos cambios solo afectan a ẞetaDesing. La interfaz ẞetaClasic conserva su propia apariencia.</p></div><button class="settings-close" id="closeDesignSettingsBtn" type="button" aria-label="Cerrar ajustes del tema">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">TARJETA DE PROGRESO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Tamaño de la tarjeta de progreso</strong><span>Mediana: distribución habitual. Pequeña: tarjeta compacta centrada en la pantalla.</span></div><select id="designPlayerSize" class="settings-select"><option value="medium">Mediana — predeterminada</option><option value="small">Pequeña — centrada</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">TARJETA DE BÚSQUEDA Y HERRAMIENTAS</span>
+        <div class="setting-item"><div class="setting-info"><strong>Tamaño de la tarjeta superior</strong><span>Modifica el conjunto completo: búsqueda, EQ, estadísticas, mini reproductor, configuración, cola y añadir música. La tarjeta mediana conserva la distribución habitual; la pequeña se centra y se compacta.</span></div><select id="designToolbarSize" class="settings-select"><option value="medium">Mediana — distribución actual</option><option value="small">Pequeña — tarjeta compacta centrada</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">NAVEGACIÓN LATERAL</span>
+        <div class="setting-item"><div class="setting-info"><strong>Estilo de «Your Library»</strong><span>Elige la barra habitual o una barra compacta inspirada en paneles de gestión financiera: iconos centrados, sección activa destacada y nombres al pasar el cursor.</span></div><select id="designSidebarMode" class="settings-select"><option value="default">Predeterminada — iconos y nombres</option><option value="minimal">Minimalista — estilo panel financiero</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">COLOR DE ACENTO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Color principal</strong><span>Usa el naranja original, un color predeterminado, cualquier color personalizado o extrae el tono dominante de la portada actual.</span></div><select id="designAccentMode" class="settings-select"><option value="orange">Naranja original</option><option value="violet">Violeta</option><option value="blue">Azul</option><option value="cyan">Turquesa</option><option value="green">Verde</option><option value="pink">Rosa</option><option value="custom">Color personalizado</option><option value="cover">Según la portada actual</option></select></div>
+        <div class="setting-item" id="designCustomColorRow"><div class="setting-info"><strong>Elegir color personalizado</strong><span>Selecciona cualquier color desde el selector del sistema.</span></div><input id="designCustomColor" class="design-color-input" type="color" value="#ff795f" aria-label="Color personalizado"></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">MOVIMIENTO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones de transición</strong><span>Desplazamiento lateral y desvanecimiento al cambiar entre Canciones, Favoritas, Álbumes y otras secciones, además de animaciones suaves de paneles.</span></div><label class="switch"><input id="designMotionToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-info-card"><strong>Diseño independiente</strong><span>Los ajustes de ẞetaDesing se guardan en este equipo. No alteran la biblioteca ni las preferencias del tema ẞetaClasic.</span></div>
+      <div class="modal-actions"><button class="secondary-btn" id="resetDesignSettingsBtn" type="button">Restablecer tema</button><button class="primary-btn" id="doneDesignSettingsBtn" type="button">Listo</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-overlay swag-settings-overlay" id="swagSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass swag-settings-modal" role="dialog" aria-modal="true" aria-labelledby="swagSettingsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETASWAG · PERSONALIZACIÓN</span><h2 id="swagSettingsTitle">Ajustes del tema</h2><p class="modal-subtitle">Estos ajustes solo afectan a ẞetaSwag. ẞetaClasic y ẞetaDesing conservan sus propios estilos.</p></div><button class="settings-close" id="closeSwagSettingsBtn" type="button" aria-label="Cerrar ajustes de ẞetaSwag">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">COLOR Y AMBIENTE</span>
+        <div class="setting-item"><div class="setting-info"><strong>Paleta de colores</strong><span>Elige el acento de los controles, las luces y los paneles. La opción automática extrae un color de la portada actual y se actualiza al cambiar de canción.</span></div><select id="swagAccentMode" class="settings-select"><option value="violet">Violeta eléctrico</option><option value="cyan">Cian neón</option><option value="magenta">Magenta</option><option value="blue">Azul eléctrico</option><option value="green">Verde ácido</option><option value="pink">Rosa intenso</option><option value="orange">Naranja fuego</option><option value="custom">Color personalizado</option><option value="cover">Automático según la portada</option></select></div>
+        <div class="setting-item" id="swagCustomColorRow" hidden><div class="setting-info"><strong>Color personalizado</strong><span>Selecciona el color principal de ẞetaSwag.</span></div><input id="swagCustomColor" class="design-color-input" type="color" value="#b94cff" aria-label="Color personalizado de ẞetaSwag"></div>
+        <div class="swag-palette-preview" id="swagPalettePreview"><span></span><span></span><span></span><strong>VISTA PREVIA DE LA PALETA</strong></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">TAMAÑO DE LA PORTADA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Tamaño de la imagen del álbum</strong><span>Solo cambia el tamaño de la portada cuadrada del reproductor. La tarjeta principal y el resto de paneles mantienen su tamaño.</span></div><select id="swagCoverSize" class="settings-select"><option value="small">Pequeña — 150 px</option><option value="medium">Mediana — 218 px (predeterminada)</option><option value="large">Grande — 270 px</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">MOVIMIENTO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones de Swag</strong><span>Activa o desactiva las animaciones y los efectos de iluminación exclusivos de este tema.</span></div><label class="switch"><input id="swagMotionToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-info-card"><strong>Configuración independiente</strong><span>La paleta, el tamaño de la portada y las animaciones de Swag se guardan por separado y no cambian los ajustes de ẞetaDesing.</span></div>
+      <div class="modal-actions"><button class="secondary-btn" id="resetSwagSettingsBtn" type="button">Restablecer tema</button><button class="primary-btn" id="doneSwagSettingsBtn" type="button">Listo</button></div>
+    </div>
+  </section>
+</div>
+
+
+<div class="settings-overlay win-settings-overlay" id="winSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass win-settings-modal" role="dialog" aria-modal="true" aria-labelledby="winSettingsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETAWIN · PERSONALIZACIÓN</span><h2 id="winSettingsTitle">Ajustes del tema</h2><p class="modal-subtitle">Configuración visual independiente de ẞetaClasic, ẞetaDesing y ẞetaSwag.</p></div><button class="settings-close" id="closeWinSettingsBtn" type="button" aria-label="Cerrar ajustes de ẞetaWin">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">COLOR Y AMBIENTE</span>
+        <div class="setting-item"><div class="setting-info"><strong>Color principal</strong><span>Elige una paleta fija, un color personalizado o adapta el color de acento a la portada de cada canción.</span></div><select id="winAccentMode" class="settings-select"><option value="cyan">Cian Windows</option><option value="blue">Azul eléctrico</option><option value="violet">Violeta</option><option value="mint">Verde menta</option><option value="amber">Ámbar</option><option value="pink">Rosa</option><option value="custom">Color personalizado</option><option value="cover">Automático según la portada</option></select></div>
+        <div class="setting-item" id="winCustomColorRow" hidden><div class="setting-info"><strong>Color personalizado</strong><span>Selecciona el acento de esta interfaz.</span></div><input id="winCustomColor" class="design-color-input" type="color" value="#51d5f4" aria-label="Color personalizado de ẞetaWin"></div>
+        <div class="win-palette-preview" id="winPalettePreview"><span></span><span></span><span></span><strong>AMBIENTE DE ẞETAWIN</strong></div>
+        <div class="setting-item"><div class="setting-info"><strong>Brillo ambiental</strong><span>Usa reflejos suaves inspirados en los colores de la canción actual.</span></div><label class="switch"><input id="winAmbientToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">DISTRIBUCIÓN</span>
+        <div class="setting-item"><div class="setting-info"><strong>Tamaño de la portada destacada</strong><span>Modifica únicamente la imagen de la portada. No cambia la tarjeta ni la altura del escenario.</span></div><select id="winCoverSize" class="settings-select"><option value="small">Pequeña — 154 px</option><option value="medium">Mediana — 210 px</option><option value="large">Grande — 252 px</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Densidad de la biblioteca</strong><span>Compacta muestra más canciones a la vez; cómoda deja más espacio entre filas.</span></div><select id="winDensity" class="settings-select"><option value="comfortable">Cómoda</option><option value="compact">Compacta</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">MOVIMIENTO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones suaves</strong><span>Controla las transiciones y efectos de la interfaz ẞetaWin.</span></div><label class="switch"><input id="winMotionToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-info-card"><strong>Tema independiente</strong><span>Estos ajustes solo afectan a ẞetaWin. La biblioteca, la reproducción, las listas y los favoritos siguen compartidos con los demás temas.</span></div>
+      <div class="modal-actions"><button class="secondary-btn" id="resetWinSettingsBtn" type="button">Restablecer tema</button><button class="primary-btn" id="doneWinSettingsBtn" type="button">Listo</button></div>
+    </div>
+  </section>
+</div>
+
+
+
+<div class="settings-overlay winui-settings-overlay" id="winuiSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass winui-settings-modal" role="dialog" aria-modal="true" aria-labelledby="winuiSettingsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETAWINUI · PERSONALIZACIÓN</span><h2 id="winuiSettingsTitle">Fluent Rounded Studio</h2><p class="modal-subtitle">Una configuración independiente. No modifica ẞetaWin, ẞetaDesing ni ẞetaSwag.</p></div><button class="settings-close" id="closeWinUiSettingsBtn" type="button" aria-label="Cerrar ajustes de ẞetaWinUi">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">COLOR Y AMBIENTE</span>
+        <div class="setting-item"><div class="setting-info"><strong>Color principal</strong><span>Elige una paleta fija o deja que el tema obtenga el color dominante de la portada actual.</span></div><select id="winuiAccentMode" class="settings-select"><option value="cover">Automático según la portada</option><option value="blue">Azul cielo</option><option value="cyan">Cian suave</option><option value="violet">Lavanda</option><option value="mint">Menta</option><option value="amber">Ámbar</option><option value="pink">Rosa</option><option value="custom">Color personalizado</option></select></div>
+        <div class="setting-item" id="winuiCustomColorRow" hidden><div class="setting-info"><strong>Elegir color personalizado</strong><span>El acento se aplicará a controles, progreso y detalles de la interfaz.</span></div><input id="winuiCustomColor" class="design-color-input" type="color" value="#9c91ff" aria-label="Color personalizado de ẞetaWinUi"></div>
+        <div class="winui-palette-preview" id="winuiPalettePreview"><span></span><span></span><span></span><strong>AUTOMÁTICO · PORTADA ACTUAL</strong></div>
+        <div class="setting-item"><div class="setting-info"><strong>Iluminación ambiental</strong><span>Reflejos suaves basados en el color principal, sin animaciones pesadas.</span></div><label class="switch"><input id="winuiAmbientToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Fondo de la interfaz</strong><span>Elige el fondo Fluent habitual o el negro grafito de ẞetaWin, manteniendo las esquinas redondeadas de WinUi.</span></div><select id="winuiBackgroundMode" class="settings-select"><option value="fluent">Fluent oscuro</option><option value="win">Negro grafito · ẞetaWin</option><option value="cover">Dinámico según la portada</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">PORTADA Y BIBLIOTECA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Tamaño de la portada</strong><span>Cambia únicamente la imagen cuadrada. El contenedor conserva sus dimensiones.</span></div><select id="winuiCoverSize" class="settings-select"><option value="small">Pequeña — 154 px</option><option value="medium">Mediana — 210 px</option><option value="large">Grande — 252 px</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Densidad de la biblioteca</strong><span>La vista compacta muestra más canciones por pantalla.</span></div><select id="winuiDensity" class="settings-select"><option value="comfortable">Cómoda</option><option value="compact">Compacta</option></select></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">MOVIMIENTO</span>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones suaves</strong><span>Activa o reduce las transiciones y los reflejos visuales de ẞetaWinUi.</span></div><label class="switch"><input id="winuiMotionToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Animaciones de reproducción y búsqueda</strong><span>Activa o desactiva el anillo animado del botón Play/Pause y el movimiento de luz del cuadro de búsqueda, independientemente de otros ajustes del tema.</span></div><label class="switch"><input id="winuiPlayerAnimationsToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-info-card"><strong>Estilo Fluent, configuración independiente</strong><span>Los ajustes se guardan por separado. La biblioteca, el motor de audio y las listas continúan compartidos.</span></div>
+      <div class="modal-actions"><button class="secondary-btn" id="resetWinUiSettingsBtn" type="button">Restablecer tema</button><button class="primary-btn" id="doneWinUiSettingsBtn" type="button">Listo</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-overlay premium-settings-overlay" id="premiumSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass premium-settings-modal" role="dialog" aria-modal="true" aria-labelledby="premiumSettingsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETAPREMIUM · PERSONALIZACIÓN</span><h2 id="premiumSettingsTitle">Ajustes del tema</h2><p class="modal-subtitle">Modo de color, ambiente, animación de búsqueda y biblioteca de ẞetaPremium.</p></div><button class="settings-close" id="closePremiumSettingsBtn" type="button" aria-label="Cerrar ajustes de ẞetaPremium">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section"><span class="settings-section-title">APARIENCIA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Modo de color</strong><span>Elige una interfaz clara o una interfaz oscura para ẞetaPremium.</span></div><select id="premiumModeSelect" class="settings-select"><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Ambiente de fondo</strong><span>Elige el fondo blanco, un degradado difuminado con los colores de la portada o un blanco con un matiz basado en el color dominante.</span></div><select id="premiumBackgroundModeSelect" class="settings-select"><option value="white">Blanco</option><option value="cover-gradient">Degradado suave de portada</option><option value="cover-tint">Blanco + color dominante</option></select></div>
+        <div class="setting-item"><div class="setting-info"><strong>Barra de progreso</strong><span>Elige el diseño clásico, la onda de columnas o la onda estilo One UI 9 con colores adaptados a la portada. Este ajuste solo afecta a ẞetaPremium.</span></div><select id="premiumProgressBarStyleSelect" class="settings-select"><option value="default">BarDefault</option><option value="premium">BarPremium</option><option value="samsung">BarSamsung</option></select></div>
+        <div class="setting-item setting-range-item" id="premiumBackgroundIntensityRow" hidden><div class="setting-info"><strong>Intensidad del ambiente</strong><span>Controla cuánto se perciben los colores de la portada en el fondo. El diseño sigue siendo claro incluso al aumentar la intensidad.</span></div><div class="setting-control"><input id="premiumBackgroundIntensityRange" type="range" min="0" max="100" step="1" value="55"><output id="premiumBackgroundIntensityValue">55%</output></div></div>
+        <div class="setting-item" id="premiumCoverGlowRow"><div class="setting-info"><strong>Resplandor superior de la portada</strong><span>Añade o quita una luz difuminada detrás de la zona superior. Funciona con los fondos claros; desactívalo para una apariencia más limpia.</span></div><label class="switch"><input id="premiumCoverGlowToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+        <div class="setting-item" id="premiumCoverAuraRow"><div class="setting-info"><strong>Animación de portada</strong><span>Añade un contorno Edge alrededor de la portada principal, respetando sus esquinas redondeadas.</span></div><label class="switch"><input id="premiumCoverAuraToggle" type="checkbox"><span class="switch-slider"></span></label></div>
+        <div class="setting-item" id="premiumImmersiveEdgeRow"><div class="setting-info"><strong>Edge en modo inmersivo</strong><span>Activa o desactiva el contorno luminoso de la portada cuando el modo inmersivo está abierto.</span></div><label class="switch"><input id="premiumImmersiveEdgeToggle" type="checkbox"><span class="switch-slider"></span></label></div>
+        <div class="setting-item"><div class="setting-info"><strong>Animación del cuadro de búsqueda</strong><span>Activa o desactiva el contorno luminoso animado del buscador, sin alterar otras animaciones del reproductor.</span></div><label class="switch"><input id="premiumSearchAnimationToggle" type="checkbox" checked><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-section"><span class="settings-section-title">BIBLIOTECA</span>
+        <div class="setting-item"><div class="setting-info"><strong>Mostrar portadas en la lista de canciones</strong><span>Actívalo para mostrar una miniatura junto a cada canción. Desactívalo para mantener la lista actual, sencilla y sin portadas.</span></div><label class="switch"><input id="premiumSongCoversToggle" type="checkbox"><span class="switch-slider"></span></label></div>
+      </div>
+      <div class="settings-info-card"><strong>Diseño reversible</strong><span>Estos ajustes solo cambian la presentación de ẞetaPremium. Las canciones, favoritos, playlists, cola y ajustes de audio se mantienen compartidos.</span></div>
+      <div class="modal-actions"><button class="secondary-btn" id="resetPremiumSettingsBtn" type="button">Restablecer tema</button><button class="primary-btn" id="donePremiumSettingsBtn" type="button">Listo</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="settings-overlay lyrics-overlay" id="lyricsOverlay" aria-hidden="true">
+  <section class="settings-modal glass lyrics-modal" role="dialog" aria-modal="true" aria-labelledby="lyricsTitle">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETAMUSIC · LETRAS</span><h2 id="lyricsTitle">Letras de la canción</h2><p class="modal-subtitle" id="lyricsSubtitle">Busca letras para la canción actual.</p></div><button class="settings-close" id="closeLyricsBtn" type="button" aria-label="Cerrar letras">×</button></div>
+    <div id="lyricsContent" class="lyrics-content" aria-live="polite"><div class="lyrics-loading">♫<span>Las letras aparecerán aquí.</span></div></div>
+    <div class="lyrics-footer"><span id="lyricsSource">Las letras incrustadas se leen desde tu archivo; también se puede consultar LRCLIB.</span><button class="secondary-btn" id="lyricsRetryBtn" type="button">Buscar letras</button></div>
+  </section>
+</div>
+
+<div class="settings-overlay" id="onlineSettingsOverlay" aria-hidden="true">
+  <section class="settings-modal glass small-modal">
+    <div class="settings-header"><div><span class="settings-eyebrow">ẞETA ONLINE</span><h2>Conectar catálogo</h2><p class="modal-subtitle">Introduce tu Client ID de Jamendo para habilitar la búsqueda y reproducción online.</p></div><button class="settings-close" id="closeOnlineSettingsBtn" type="button">×</button></div>
+    <div class="settings-content">
+      <div class="settings-section">
+        <div class="setting-info-card"><strong>Client ID</strong><span>Se guarda solamente en la configuración local de ẞetaMusic.</span></div>
+        <input id="jamendoClientIdInput" class="modal-input" type="text" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu Client ID">
+        <p class="modal-subtitle">ẞetaMusic no incluye una clave propia. El catálogo y sus permisos dependen del servicio y de sus condiciones de uso.</p>
+      </div>
+      <div class="modal-actions"><button id="disconnectOnlineBtn" class="danger-btn" type="button">Desconectar</button><button id="cancelOnlineBtn" class="secondary-btn" type="button">Cancelar</button><button id="saveOnlineBtn" class="primary-btn" type="button">Guardar y conectar</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="welcome-overlay" id="welcomeOverlay" aria-hidden="true">
+  <section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-topline"><div class="welcome-brand-mark"><img src="beta-icon.png" alt=""></div><span class="welcome-step-label" id="welcomeStepLabel">BIENVENIDA · 1 DE 2</span></div>
+    <div id="welcomeAccountStep" class="welcome-step">
+      <span class="settings-eyebrow">TU ESPACIO MUSICAL</span>
+      <h1 id="welcomeTitle">Bienvenido a <span>ẞetaMusic</span></h1>
+      <p class="welcome-copy">Tu biblioteca sigue guardándose en este ordenador. Puedes asociar una cuenta de Google o continuar sin registrarte.</p>
+      <div class="welcome-account-card">
+        <div class="google-g-mark" aria-hidden="true">G</div>
+        <div class="welcome-account-copy"><strong>Conectar con Google</strong><span>Inicio de sesión oficial en el navegador. ẞetaMusic no recibe tu contraseña.</span></div>
+        <button id="googleSignInBtn" class="google-signin-btn" type="button">Continuar</button>
+      </div>
+      <p class="welcome-auth-status" id="welcomeAuthStatus" role="status">La conexión se activará al configurar las credenciales de Google para ẞetaMusic.</p>
+      <div class="welcome-divider"><span>O TAMBIÉN</span></div>
+      <button id="continueWithoutAccountBtn" class="welcome-secondary-btn" type="button">Continuar sin cuenta <span aria-hidden="true">→</span></button>
+      <p class="welcome-footnote">El acceso con Google es opcional. En esta versión, el perfil queda guardado en este equipo; todavía no se crea una cuenta central ni se envían estadísticas a un servidor.</p>
+    </div>
+
+    <div id="welcomeProfileStep" class="welcome-step" hidden>
+      <span class="settings-eyebrow">CONFIGURACIÓN INTELIGENTE</span>
+      <h1>Adaptemos ẞetaMusic <span>a tu PC</span></h1>
+      <p class="welcome-copy" id="hardwareSummary">Midiendo características del equipo…</p>
+      <div class="profile-options" role="group" aria-label="Perfil de rendimiento">
+        <button class="profile-card" type="button" data-profile="high" aria-pressed="false"><span class="profile-icon">✧</span><strong>Visual premium</strong><span>Glass, transparencia, fondo dinámico y animaciones activados.</span><small>Para equipos potentes</small></button>
+        <button class="profile-card" type="button" data-profile="balanced" aria-pressed="false"><span class="profile-icon">◈</span><strong>Equilibrado</strong><span>Interfaz elegante sin desenfoque ni fondo dinámico.</span><small>Recomendado para la mayoría</small></button>
+        <button class="profile-card" type="button" data-profile="low" aria-pressed="false"><span class="profile-icon">⌁</span><strong>Bajo consumo</strong><span>Sin efectos visuales pesados ni animaciones.</span><small>Prioriza la fluidez</small></button>
+        <button class="profile-card" type="button" data-profile="custom" aria-pressed="false"><span class="profile-icon">⚙</span><strong>Personalizado</strong><span>Decide qué efectos quieres mantener.</span><small>Ajustes a tu gusto</small></button>
+      </div>
+      <div class="custom-profile-options" id="customProfileOptions" hidden>
+        <label><span>Glass / desenfoque</span><input type="checkbox" id="customGlass" checked></label>
+        <label><span>Transparencia de paneles</span><input type="checkbox" id="customTransparency" checked></label>
+        <label><span>Animaciones de interfaz</span><input type="checkbox" id="customAnimations" checked></label>
+        <label><span>Fondo dinámico de portada</span><input type="checkbox" id="customDynamicBackground"></label>
+        <label><span>Animación de inicio</span><input type="checkbox" id="customStartupAnimation" checked></label>
+      </div>
+      <div class="welcome-profile-footer"><button id="backToAccountBtn" class="welcome-back-btn" type="button">← Atrás</button><button id="finishWelcomeBtn" class="welcome-finish-btn" type="button">Aplicar configuración <span aria-hidden="true">→</span></button></div>
+      <p class="welcome-footnote">Puedes cambiar todos estos ajustes más adelante desde Configuración. La recomendación es orientativa y se basa principalmente en la RAM y los hilos del procesador.</p>
+    </div>
+  </section>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

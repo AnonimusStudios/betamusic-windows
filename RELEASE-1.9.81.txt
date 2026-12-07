@@ -1,0 +1,9 @@
+ẞetaMusic 1.9.81 — fluidez, controles y configuración unificada
+
+- Optimización visual: reduce desenfoques grandes, elimina animaciones decorativas permanentes y disminuye el coste de las superficies Liquid Glass.
+- El análisis de forma de onda real se serializa y se retrasa brevemente; al cambiar rápido de canción se cancela el análisis pendiente obsoleto para evitar decodificaciones simultáneas.
+- El modo Rendimiento ahora desactiva de forma efectiva filtros, desenfoques, transiciones y animaciones incluso en ẞetaPremium.
+- Barra de progreso y volumen con tamaños coherentes, marcadores centrados y menor resplandor.
+- La ventana de Configuración global comparte el diseño refinado entre temas: acento adaptado a cada interfaz; panel claro solo en ẞetaPremium y panel oscuro en los demás temas.
+- Widget Premium en modo claro con tarjeta, ecualizador y lista de canciones opacos y legibles; se reducen los desenfoques del widget en todos los modos.
+- Sin cambios intencionales en el motor de audio, la biblioteca, el guardado IndexedDB ni el widget clásico.

@@ -1,0 +1,20 @@
+ẞetaMusic 1.9.88 — BarDefault y BarPremium para ẞetaPremium
+
+NUEVO
+- Añadida la elección de barra de progreso dentro de Personalizar ẞetaPremium.
+- BarDefault conserva la barra de progreso existente.
+- BarPremium presenta una onda animada de columnas, con el tramo reproducido coloreado a partir de la paleta dominante de la portada actual.
+- El progreso visual sigue tanto el avance de reproducción como el desplazamiento manual de la posición.
+- La elección se guarda junto con las preferencias de ẞetaPremium y se conserva al reiniciar.
+
+RENDIMIENTO Y ACCESIBILIDAD
+- La forma de onda usa barras CSS deterministas; no crea un segundo AudioContext ni analiza/decodea el audio.
+- La animación solo se ejecuta con BarPremium y mientras la pista está reproduciéndose.
+- Respeta el modo de rendimiento, las animaciones desactivadas y prefers-reduced-motion.
+- El cambio está aislado del resto de temas. Los demás temas mantienen su barra actual.
+
+VALIDACIÓN
+- node --check app.js
+- node --check scripts/check-1-9-88-premium-progress.js
+- npm run check: completado correctamente.
+- No se ejecutó electron-builder en este entorno; la generación final del instalador EXE debe comprobarse en Windows.

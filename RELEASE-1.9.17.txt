@@ -1,0 +1,18 @@
+ẞetaMusic 1.9.17 — ẞetaPremium
+
+Novedades
+- Nuevo tema ẞetaPremium con fondo claro, halo cromático muy suave basado en la portada y diseño inspirado en la referencia visual.
+- Vista de álbum con portada amplia, controles de transporte compactos, información de álbum y lista de canciones simplificada.
+- Accesos a favorito, playlist, letras y acciones de canción integrados en la zona de portada.
+- Navegación mediante pequeñas vistas de álbumes anterior/siguiente cuando existen suficientes álbumes.
+- Barra inferior reorganizada con metadatos actuales, progreso, volumen y acceso a la cola.
+- Presentación clara del ecualizador específica del tema.
+
+Compatibilidad
+- Se conserva el motor de audio, la biblioteca, las playlists, la cola, los metadatos, la configuración y los demás temas.
+- Los nuevos elementos de diseño están limitados a ẞetaPremium.
+
+Validación realizada
+- `npm run check`: superado, incluyendo sintaxis y pruebas de regresión existentes.
+- Pruebas específicas de los contenedores, selectores y lógica de ẞetaPremium: superadas.
+- No se ha confirmado el aspecto mediante ejecución gráfica real en Windows en este entorno.

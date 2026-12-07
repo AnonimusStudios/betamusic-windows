@@ -1,0 +1,11 @@
+ẞetaMusic 1.9.15 — Interfaz refinada y flujo de cola
+
+- Rediseño del botón Play/Pause y estados activos de aleatorio/repetición.
+- Fondo WinUI basado en la portada aplicado a tarjetas y paneles con colores de la misma familia.
+- Controles de volumen y progreso con estilo líquido sin marco de volumen.
+- Importación de archivos y carpetas trasladada a Configuración > Biblioteca.
+- Eliminados los rótulos WORKSPACE / COLECCIÓN MUSICAL / AUDIO DESK y la barra inferior de estado.
+- Eliminado el número redundante previo a las portadas de la biblioteca.
+- Acciones de canciones en un menú compacto en lugar de una tarjeta modal.
+- Arrastrar canciones de la biblioteca/cola al reproductor permite agregarlas después de la actual o al final.
+- Durante el crossfade, los metadatos y controles cambian cuando empieza a sonar la nueva pista, no cuando termina la mezcla.

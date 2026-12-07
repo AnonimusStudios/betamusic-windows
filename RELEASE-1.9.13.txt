@@ -1,0 +1,15 @@
+ẞetaMusic 1.9.13 — Tarjetas dinámicas, 3D nítido, EQ lateral estable y letras
+
+CAMBIOS
+- ẞetaWinUI ahora aplica los colores extraídos de la portada a sus tarjetas y superficies internas, no solo al fondo de la ventana.
+- El modo experimental 3D conserva profundidad con sombras, brillo y extrusión sin desenfocar ni desplazar los controles/portada; sus sombras se reducen cuando el widget es pequeño.
+- El panel de EQ se abre mediante una secuencia prepare → resize → show y se cierra mediante fade → restore bounds → closed, para reducir saltos de composición.
+- La detección de letras lee etiquetas incrustadas con variantes adicionales, permite escanear bajo demanda el audio almacenado en canciones importadas por versiones anteriores y reconoce archivos .lrc al importar carpetas.
+- La búsqueda en LRCLIB admite título sin artista cuando no hay metadatos útiles.
+
+SEGURIDAD
+- No se incorporan cambios de endurecimiento de seguridad en esta versión; se posponen para una versión posterior según lo acordado.
+
+VALIDACIÓN
+- Ejecutar `npm run check`. El proyecto contiene pruebas automatizadas de sintaxis, contratos del widget, cola virtualizada, reordenamiento e implementación del lector de letras.
+- No se ha generado un instalador EXE y no se ha validado la interfaz mediante ejecución gráfica real en Windows en este entorno.

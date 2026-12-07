@@ -1,0 +1,8 @@
+ẞetaMusic 1.9.80 — Liquid Glass, forma de onda real y mejoras de la lista
+
+- **Widget Premium**: la barra de progreso dibuja la forma de onda real de cada canción local (se analiza una vez y se guarda en memoria). Nuevo tema claro/oscuro y opción de teñir el fondo (incluida la lista) con el color dominante de la portada. Se pueden soltar archivos de audio en su lista con el menú "Añadir aquí / Añadir debajo".
+- **ẞetaPremium**: botones, barras de progreso y volumen, interruptores, menús, ajustes y ecualizador rediseñados en estilo Liquid Glass, con animaciones propias (entrada de ventanas, cambio de portada, filas, aura del botón de reproducir). Se desactivan en modo rendimiento y con "reducir movimiento".
+- **Reproductor**: al soltar archivos sobre la lista de reproducción aparece el menú "Añadir aquí / Añadir debajo".
+- **Correcciones**: las letras incrustadas ya se leen (el botón enviaba el evento del clic como si fuera "forzar búsqueda online"); Escape cierra el ecualizador, los ajustes de Premium y los de Online; el engranaje recuerda la última categoría de ajustes; la etiqueta de versión de la interfaz coincide con la versión real; en ventanas bajas la lista de ßetaDesing y ßetaSwag ya no queda oculta bajo el reproductor flotante; el botón BPM de ßetaPremium muestra su texto completo.
+- `widget.html` (widget clásico) no se ha modificado.
+

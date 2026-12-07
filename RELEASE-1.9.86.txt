@@ -1,0 +1,21 @@
+ẞetaMusic 1.9.87 — cola inteligente, importación por arrastre y refinamiento DSP
+
+Cambios principales:
+- Añadido Reproducir siguiente al menú de acciones de cada canción. La cola conserva sus elementos, permite canciones fuera del subconjunto actual y mantiene el orden de las selecciones sucesivas.
+- Añadido selector Añadir aquí / Añadir al final al soltar archivos desde Windows Explorer sobre la biblioteca. La inserción delante de una pista mantiene su posición tras reiniciar.
+- Añadida persistencia del orden de biblioteca sin migrar IndexedDB ni modificar identificadores existentes.
+- Desactivada la selección accidental del texto de la interfaz; campos editables siguen siendo seleccionables.
+- Añadida una etapa pasa-altos subsonora suave, refinada la anchura de las bandas gráficas y sustituida la estimación gaussiana por el cálculo de respuesta en frecuencia de los filtros biquad peaking y shelf conectados en cascada; se muestrea en 192 puntos logarítmicos y se conserva 1 dB de margen adicional.
+- Actualizados scripts de compilación: npm ci, pruebas de regresión y empaquetado limitado a los recursos de ejecución.
+
+Verificación ejecutada:
+- `npm run check`: todas las pruebas automatizadas pasaron.
+- `node --check app.js`: pasó.
+
+Pendiente en Windows:
+- `npm ci` no pudo completarse en este entorno porque las descargas de npm agotaron el tiempo de espera. Por eso no se pudo ejecutar electron-builder ni generar el EXE aquí. En Windows, instala dependencias y compila con `npm run build` o `npm run build:all`, con conexión durante la primera instalación.
+- Prueba manual recomendada: Reproducir siguiente con canción ya en cola y no en cola; arrastre sobre pista y espacio vacío; duplicados; reinicio conservando orden; escucha A/B con distintos dispositivos.
+
+Compatibilidad:
+- Se conserva IndexedDB aurora-player-db, versión de esquema 4, stores, archivos de audio locales, playlists y carpeta de datos Auro Music.
+- No se modifica ni reescribe ningún archivo de audio original.

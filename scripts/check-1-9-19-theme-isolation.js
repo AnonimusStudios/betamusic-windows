@@ -1,0 +1,28 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+
+assert.equal(pkg.version, '2.0.0-beta.1.5', 'La versión debe ser 1.9.89.');
+assert.match(css, /\.premium-nav-strip,\s*\.premium-workspace,\s*\.premium-player-bar,\s*\.premium-queue-rail\s*\{\s*display:\s*none;\s*\}/, 'Las capas Premium deben ocultarse globalmente por defecto.');
+assert.match(css, /\.premium-settings-entry\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/, 'El acceso a los ajustes Premium debe respetar el estado hidden en cualquier tema.');
+assert.match(app, /premiumEntry\.hidden = state\.interfaceMode !== 'premium'/, 'La opción de configuración debe aparecer solo con Premium activo.');
+assert.match(app, /document\.body\.classList\.toggle\('premium-cover-gradient', premiumActive && !dark && settings\.backgroundMode === 'cover-gradient'\)/, 'El modo de degradado debe estar limitado a Premium claro.');
+assert.match(app, /document\.body\.classList\.toggle\('premium-cover-tint', premiumActive && !dark && settings\.backgroundMode === 'cover-tint'\)/, 'El modo de matiz debe estar limitado a Premium claro.');
+assert.match(app, /\['white', 'cover-gradient', 'cover-tint'\]\.includes\(raw\.backgroundMode\)/, 'Deben conservarse los tres modos de fondo al cargar preferencias.');
+assert.match(app, /glow\.hidden = !premiumActive \|\| dark \|\| !settings\.showCoverGlow/, 'El halo debe respetar tema, modo oscuro y preferencia.');
+assert.match(css, /body\.interface-premium\.premium-cover-gradient \.app-shell\s*\{[\s\S]*?background-image:/, 'El degradado de portada debe pintarse en el fondo general, no solo dentro de la tarjeta.');
+assert.match(css, /body\.interface-premium\.premium-cover-tint \.app-shell\s*\{[\s\S]*?--premium-tint-top/, 'El modo de matiz debe usar el color derivado de la portada.');
+const glowIndex = html.indexOf('id="premiumDynamicGlow"');
+const workspaceIndex = html.indexOf('id="premiumWorkspace"');
+assert.ok(glowIndex >= 0 && workspaceIndex > glowIndex, 'La capa ambiental debe estar fuera y antes del espacio de trabajo Premium.');
+assert.ok(!html.slice(workspaceIndex, html.indexOf('</div>', workspaceIndex) + 6).includes('id="premiumDynamicGlow"'), 'La capa ambiental no debe quedar atrapada dentro del panel con overflow.');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+assert.deepEqual([...new Set(duplicates)], [], 'No deben existir IDs HTML duplicados.');
+console.log('ẞetaMusic 1.9.80: aislamiento entre temas y ambientes ẞetaPremium verificados.');

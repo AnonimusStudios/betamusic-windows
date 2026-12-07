@@ -1,0 +1,18 @@
+ẞetaMusic 1.9.85 — rendimiento, estadísticas y metadatos offline
+
+Cambios principales:
+- Dependencia de lectura de etiquetas retirada de CDN y sustituida por un lector local incluido en vendor/offline-metadata-reader.js.
+- Extracción de título, artista, álbum, género, año, pista/disco, letras compatibles y portadas incrustadas para ID3v1/v2, FLAC, Ogg/Opus, MP4/M4A y WAV. Incluye lectura de archivos M4A cuyo bloque de metadatos está al final.
+- Fuentes remotas de Google eliminadas del documento principal para evitar una solicitud externa durante el inicio.
+- Estadísticas de biblioteca: reproducciones, tiempo escuchado, historial de siete días, top canciones y top artistas, todo local.
+- La cola principal virtualizada procesa solo las filas visibles y conserva la lista completa por identificadores.
+- Los widgets Clásico y Premium no recalculan el listado en cada actualización de progreso.
+- El guardado del punto de reanudación queda limitado a una escritura por bloque de cinco segundos.
+
+Compatibilidad:
+- Sin cambios en la base de datos, nombre de stores, versión de esquema, identificadores, playlists o carpeta de datos de usuario.
+- Las funciones que consultan servicios externos (catálogo, letras online, acceso Google y actualizaciones) siguen dependiendo de Internet cuando el usuario las utiliza.
+
+Verificación:
+- Ejecutar npm run check.
+- La batería automática incluye casos sintéticos de ID3/APIC, FLAC, Ogg/Opus y MP4/covr, además de la cola de 25.050 pistas. No sustituye una prueba visual y de consumo real en Windows.

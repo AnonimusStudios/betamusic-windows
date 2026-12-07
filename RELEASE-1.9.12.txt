@@ -1,0 +1,13 @@
+ẞetaMusic 1.9.12
+
+Correcciones del ecualizador lateral, profundidad experimental 3D, acciones de canciones desde el widget, animación opcional del buscador y fondo dinámico para ẞetaWinUI.
+
+- El ecualizador lateral ya no ocupa las filas de la cola; la lista permanece debajo del reproductor sin alargar el panel de EQ.
+- Se corrige el orden de columnas del ecualizador cuando debe abrir hacia la izquierda, incluido el layout estrecho, y se evita mostrarlo momentáneamente en el lado incorrecto mientras llega la geometría del proceso principal.
+- Se reforzó el efecto 3D experimental con perspectiva, capas en diferentes profundidades, sombras de volumen, relieve de portada y respuesta visual al pasar el puntero.
+- Los controles de aleatorio y repetición resaltan con un relleno de color dinámico cuando están activados.
+- Las opciones de puntuar canción y editar metadatos revelan la ventana principal antes de abrir sus tarjetas, incluso cuando la ventana estaba oculta detrás del widget.
+- Añadida una preferencia persistente para activar o quitar por completo el contorno animado del buscador de canciones del widget.
+- ẞetaWinUI incorpora esquinas más redondeadas y un modo de fondo dinámico basado en los colores de la portada, independiente del modo de color de los controles.
+
+Validación: ejecuta `npm run check` y prueba la geometría del EQ con la cola abierta y con el widget acoplado a ambos laterales de pantalla. Este paquete es código fuente; el instalador debe compilarse aparte.

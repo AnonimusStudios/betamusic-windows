@@ -1,0 +1,25 @@
+ẞetaMusic 1.9.89 — Windows / Electron
+Base: 1.9.88. Electron 44.0.0, electron-builder 26.15.3, Node.js 22.12 o posterior (sin cambios de dependencias).
+
+CORRECCIONES — Reproducir siguiente
+- La siguiente pista se resuelve siempre con getNextQueueId() (fuente única: state.queueIds + state.currentId; el índice se resincroniza si hace falta).
+- crossfadeTo() fijaba el destino antes de varias esperas (AudioContext, lectura del audio, play) y no lo revalidaba: si el usuario cambiaba la siguiente en ese intervalo se mezclaba hacia la pista antigua y la elegida se saltaba. Ahora se revalida tras cada espera y, si cambió, se descarta la mezcla y se reinicia hacia la siguiente real (máx. 3 reintentos). El camino gapless (playNext) revalida igual.
+- La precarga se invalida al cambiar la cola (Reproducir siguiente, reordenar, limpiar, aleatorio) y al desactivar gapless; una precarga en vuelo de la pista antigua se descarta.
+- setCurrentTrack() ahora vacía siempre el deck inactivo (antes un deck que se desvanecía podía seguir sonando en silencio tras un cambio manual) y reanuda la precarga de la siguiente.
+- El evento 'ended' del deck primario ya no actúa cuando ese deck no es el activo ni durante una transición.
+- Activar aleatorio conserva las pistas pedidas con Reproducir siguiente justo tras la actual. state.playNextIds se reconcilia con la cola real.
+
+NUEVO
+- BarSamsung (tercera opción de la barra de progreso de ẞetaPremium). BarDefault y BarPremium no cambian (verificado por huella del código de 1.9.88).
+- Ajuste «Animación de portada» (coverAuraEnabled, independiente de showCoverGlow, desactivado por defecto).
+- Modo inmersivo de ẞetaPremium (botón junto a EQ, Escape, ecualizador accesible dentro del modo).
+
+COMPATIBILIDAD
+- premiumSettings gana progressBarStyle:'samsung' y coverAuraEnabled. Valores antiguos o desconocidos usan BarDefault y aura desactivada.
+- Sin cambios en IndexedDB, main.js, preload.js, widgets, statistics.js, .npmrc ni electron-builder.
+
+PRUEBAS
+- npm run check incluye 4 pruebas nuevas (cola, barras, animación de portada, modo inmersivo) con un arnés que ejecuta el app.js real (scripts/lib).
+- Las pruebas antiguas se conservan; solo se actualizó la versión esperada (1.9.88 → 1.9.89), como en versiones anteriores.
+
+NOTA: el EXE (instalador y portable) debe generarse en Windows con compilar-windows.bat o npm run build / build:portable / build:all.

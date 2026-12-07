@@ -1,0 +1,9 @@
+ẞetaMusic 1.9.16 — controles compactos, playlists visuales y ecualizador profesional
+
+- Botón Reproducir/Pausar reducido de 62 px a 48 px en la interfaz principal, con animación breve al cambiar de estado. Respeta las preferencias de movimiento reducido.
+- Acciones de favorito, añadir a playlist, letras y menú de canción rediseñadas como controles compactos de estilo biblioteca.
+- Controles de volumen y progreso con relieve tipo cristal líquido, brillos suaves y relleno de progreso ligado a la posición/volumen real.
+- Selector de playlist desde el menú de tres puntos con portada de la playlist (primera pista disponible con portada), nombre, número de canciones y estado “Ya está añadida”.
+- Rediseño amplio del ecualizador con jerarquía visual, secciones, panel de curva refinado, faders con thumb iluminado y tarjetas de control más profesionales. Se mantienen IDs, eventos y el motor de audio.
+
+La validación automatizada se ejecuta con `npm run check`. La interfaz no se ha validado en una ejecución gráfica real de Windows en este entorno; conviene revisar la colocación y el tamaño del EQ en el PC objetivo antes de generar el instalador definitivo.

@@ -1,0 +1,24 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const app = read('app.js'), html = read('index.html'), css = read('styles.css');
+const pkg = JSON.parse(read('package.json'));
+const must = (condition, message) => { if (!condition) throw new Error(message); };
+must(pkg.version === '2.0.0-beta.1.5', 'La versión debe ser 1.9.89.');
+must(!html.includes('id="addMusicBtn"') && html.includes('id="addMusicFromSettingsBtn"') && html.includes('id="addFolderFromSettingsBtn"'), 'La importación debe estar en Configuración > Biblioteca.');
+must(!html.includes('WORKSPACE') && !html.includes('COLECCIÓN MUSICAL') && !html.includes('AUDIO DESK'), 'Se deben eliminar rótulos que consumen espacio superior.');
+must(html.includes('id="libraryStatus"') && html.includes('id="storageStatus"') && html.includes('id="statsStatus"') && css.includes('.statusbar { display:none !important; }'), 'La barra inferior debe ocultarse sin eliminar los nodos usados por la lógica.');
+must(app.includes('winUiSecondaryFor(accent)'), 'La segunda tonalidad de WinUI debe permanecer en la familia de color de la portada.');
+must(app.includes('function showSongActions(id, anchor = null)') && app.includes('song-actions-popover'), 'Las acciones deben abrir un menú compacto, no una tarjeta modal.');
+must(app.includes('function setupSongDropToPlayer()') && app.includes('data-drop-add="here"') && app.includes('data-drop-add="end"'), 'El reproductor debe ofrecer agregar aquí o al final al soltar una canción.');
+must(app.includes('state.currentId=nextId; state.queueIndex=state.queueIds.indexOf(nextId)') && app.includes('updateNowPlaying(); renderQueue(); renderLibrary(); setPlayButtonState(true); persistState({resumeTime:0});'), 'El estado visible debe cambiar cuando empieza la nueva pista del crossfade.');
+must(css.includes('#shuffleBtn.active') && css.includes('Liquid volume and progress') && css.includes('.track-index { display:none !important; }'), 'Faltan los refinamientos de controles y biblioteca.');
+must(css.includes('body.interface-winui.winui-cover-background .playlist-card') && css.includes('body.interface-winui.winui-cover-background .track-row.playing'), 'El color de portada debe llegar a las tarjetas.');
+console.log('ẞetaMusic 1.9.15 refinement checks passed.');
+// 1.9.16 visual refinements keep existing player and audio-engine contracts.
+must(app.includes("glyph.classList.add('is-transitioning')") && html.includes('class="play-glyph"'), 'El play/pause debe animar el glifo al cambiar de estado.');
+must(app.includes('class="picker-art"') && app.includes('Ya está añadida'), 'El selector de playlists debe mostrar portada y estado de inclusión.');
+must(app.includes('eq-section-heading') && css.includes('.eq-range-legend') && css.includes('complete visual redesign'), 'El ecualizador debe incluir una nueva jerarquía visual real.');
+must(css.includes('@keyframes playGlyphSwitch') && css.includes('::-webkit-slider-runnable-track') && css.includes('.picker-art img'), 'Faltan los estilos de animación, volumen líquido o selector visual de playlists.');

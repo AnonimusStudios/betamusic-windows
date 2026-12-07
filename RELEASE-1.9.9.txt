@@ -1,0 +1,12 @@
+ẞetaMusic 1.9.9 — Cambios
+
+- Cola completa del widget con renderizado virtualizado; el scroll ya no se recrea en cada sondeo de estado.
+- La sincronización periódica del widget consulta un estado ligero y no vuelve a transferir la cola entera.
+- Ajuste para activar/desactivar la transparencia de la ventana del widget.
+- Selector de número o portada por canción en la lista del widget, con miniaturas diferidas.
+- Panel de ecualizador extraíble en el widget conectado al motor de audio compartido (10 bandas, 20 bandas y paramétrico, preamp y Bass Boost).
+- Configuración principal dividida en categorías.
+- Preferencia propia de ẞetaWinUI para desactivar/activar las animaciones del botón Play/Pause y el anillo del buscador.
+- Refinamientos de botones, tarjetas, estados de foco y navegación de ajustes en ẞetaWinUI.
+
+Comprobación: ejecutar `npm run check`. Esta entrega incluye el código fuente del proyecto; no incluye un instalador recompilado.

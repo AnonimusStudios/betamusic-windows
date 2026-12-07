@@ -1,0 +1,11 @@
+ẞetaMusic 1.9.83 — corrección integral de ẞetaPremium, widget y ajustes globales
+
+- ẞetaPremium: eliminados los filtros de desenfoque y backdrop blur en botones, tarjetas, ecualizador, ajustes, menús y ventanas modales. Se usan superficies sólidas, tanto en modo claro como oscuro.
+- Play/Pause de ẞetaPremium: ahora utiliza el botón de esquinas redondeadas, degradado y tamaño inspirado en el control del Widget Premium. El icono cambia entre SVG de reproducción y pausa; se quitó el halo giratorio.
+- Volumen Premium: cápsula visual rediseñada, porcentaje visible en escritorio, pista más gruesa con relleno real y marcador de mayor contraste. El diseño se adapta al modo oscuro y a ventanas estrechas.
+- Cuadro de búsqueda: se restauró la animación del contorno en los temas donde estaba oculta o anulada. La opción «Animación del cuadro de búsqueda» de ẞetaPremium activa/desactiva su contorno y conserva la preferencia.
+- Widget Premium oscuro: la lista vuelve a tener un fondo de grafito opaco con degradados sutiles del color extraído de la portada. La portada ya no se utiliza como imagen de fondo de la lista; el ecualizador tiene su propia superficie opaca con matiz del color.
+- Configuración global: tarjetas dimensionales con entrada animada y relieve moderado en todos los temas. Cada tema mantiene su color de acento; solo ẞetaPremium claro usa fondo claro y los demás usan superficies oscuras.
+- No se ha cambiado intencionadamente la base de datos, el guardado de canciones, los canales de audio ni el archivo `widget.html` del Widget Clásico.
+
+Verificación: `npm run check` completó sin errores. Las pruebas de interfaz son comprobaciones de código/contratos; no se midió el consumo de CPU en hardware real.

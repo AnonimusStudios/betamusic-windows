@@ -1,0 +1,13 @@
+ẞetaMusic 1.9.11
+
+Mejoras de cola, menú contextual por canción, búsqueda, modos de transporte, reordenamiento estable y vista inmersiva experimental.
+
+- Añadida búsqueda por título, artista y álbum dentro de la cola del widget.
+- Añadidos menús contextuales de tres puntos con reproducción después de la pista actual, puntuación, edición de metadatos y más acciones.
+- Añadido reordenamiento por arrastre en la cola principal y la cola virtualizada del widget, manteniendo IDs estables e índice de la pista actual.
+- Añadidos controles de reproducción Simple/Avanzado y estado sincronizado para aleatorio/repetición.
+- Añadida apariencia 3D experimental, desactivada de forma predeterminada y con etiqueta visible.
+- Refinadas las transiciones de la cola y el posicionamiento de los menús contextuales.
+- Mejorada la invalidación del prebuffer y la preservación del estado en actualizaciones parciales.
+
+Este paquete contiene el código fuente. Ejecuta `npm run check` y valida la interacción visual en Windows antes de reemplazar una instalación estable.

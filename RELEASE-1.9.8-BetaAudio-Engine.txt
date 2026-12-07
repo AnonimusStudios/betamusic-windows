@@ -1,0 +1,10 @@
+ẞetaMusic 1.9.8 — ẞeta Audio Engine · Compact EQ & Smart Widget
+
+Nueva generación del ecualizador: modos de 10 y 20 bandas, cinco filtros paramétricos, preamp con compensación de headroom, Bass Boost, balance, anchura estéreo, Loudness, Crossfeed suave, ReplayGain, limitador dinámico de picos, curva de respuesta, analizador FFT, perfiles personalizados, importación/exportación y comparación A/B.
+
+Se elimina ẞetaSupr de las opciones de interfaz. Si una instalación anterior tenía ese tema seleccionado, se recuperará automáticamente el tema clásico; la biblioteca y los demás datos permanecen intactos.
+
+Nota: la protección de picos usa DynamicsCompressorNode de Web Audio y no constituye un limitador brickwall certificado. La mejora sonora debe probarse con auriculares/altavoces reales.
+
+
+Ajustes 1.9.8: layout del ecualizador compacto con perillas contenidas en su bandeja; distribución específica para 10 y 20 bandas; controles y cabecera con espaciado optimizado; widget con estados de reproducción dinámicos, adaptación a tamaños pequeños y etiquetas accesibles. Las rutas de arrastre/acoplamiento no se han reescrito.

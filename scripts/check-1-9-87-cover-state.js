@@ -1,0 +1,16 @@
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const root = path.join(__dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+assert.equal(pkg.version, '2.0.0-beta.1.5');
+assert.equal(lock.version, '2.0.0-beta.1.5');
+assert.equal(lock.packages[''].version, '2.0.0-beta.1.5');
+const fn = app.slice(app.indexOf('function updateNowPlaying(){'), app.indexOf('function createSecondaryDeck()'));
+assert(fn.includes('_nowPlayingThemeTrackKey !== trackKey'), 'track-change palette invalidation missing');
+assert(fn.includes('swagCoverAccentToken++') && fn.includes('winCoverAccentToken++') && fn.includes('winUiCoverAccentToken++'), 'async palette tokens must be invalidated on track switch');
+assert(fn.includes("removeAttribute('src')") && fn.includes("removeAttribute('srcset')"), 'missing-art track must clear previous image URL');
+assert(fn.includes('applyCoverAccentIfNeeded(); updateBackground(song)'), 'local artwork-derived theme/background must refresh on every track transition');
+console.log('ẞetaMusic 1.9.88: cover state reset, async palette invalidation and missing-art cleanup verified.');

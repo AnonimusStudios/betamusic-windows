@@ -1,0 +1,24 @@
+ẞetaMusic 1.9.18 — Refinamientos de ẞetaPremium
+
+Interfaz y navegación
+- Eliminadas las vistas laterales de álbum anterior y siguiente.
+- Al activar ẞetaPremium, la vista inicial es Canciones, no Álbumes.
+- El botón de favorito está junto a Añadir a playlist, Letras y Acciones, debajo de la portada.
+- Corregida la cola: disposición vertical, altura y scroll adecuados para mostrar las canciones.
+
+Ajustes exclusivos de ẞetaPremium
+- Nuevo menú de ajustes propio del tema.
+- Modo claro y modo oscuro.
+- Fondo blanco con halo superior de la portada activable/desactivable.
+- Alternativa de fondo casi blanco con un matiz muy sutil extraído de la portada.
+- Opción para mostrar u ocultar miniaturas de portada en las filas de canciones.
+- Preferencias guardadas localmente y separadas de los demás temas.
+
+Capas de interfaz
+- Menú de acciones y selector de playlists con superficies translúcidas y desenfoque tipo glass, en claro y oscuro.
+- El selector de playlists conserva portada, nombre, cantidad de canciones y estado de inclusión.
+
+Compatibilidad y seguridad del cambio
+- No se modificó el motor de audio ni el esquema de IndexedDB.
+- Se mantienen las canciones, favoritos, playlists, historial, cola y opciones de los otros temas.
+- Se añade migración para que una instalación anterior de ẞetaPremium entre por primera vez en Canciones.
